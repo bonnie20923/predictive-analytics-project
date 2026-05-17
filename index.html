@@ -1,0 +1,1943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Predictive Analytics Engine — Complete Project</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#0b0e14;--surface:#111620;--surface2:#161c28;--surface3:#1a2233;
+  --border:#1f2a3a;--border2:#263040;
+  --text:#e8edf5;--muted:#5a6a82;--dim:#3a4a62;
+  --accent:#4f8ef7;--green:#3ecf8e;--red:#f25f5c;--amber:#f5a623;--purple:#9b72f7;--teal:#38bdf8;
+  --mono:'Space Mono',monospace;--sans:'DM Sans',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;font-size:14px}
+body::before{content:'';position:fixed;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,0.025) 2px,rgba(0,0,0,0.025) 4px);pointer-events:none;z-index:999}
+
+/* HEADER */
+header{background:var(--surface);border-bottom:1px solid var(--border);padding:0 28px;height:62px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:30px;height:30px;background:linear-gradient(135deg,var(--accent),var(--purple));clip-path:polygon(50% 0%,100% 75%,50% 100%,0% 75%);filter:drop-shadow(0 0 10px rgba(79,142,247,0.4))}
+.logo-text{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.logo-sub{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1px;margin-top:2px}
+.header-right{display:flex;align-items:center;gap:10px}
+.live-badge{display:flex;align-items:center;gap:6px;background:rgba(62,207,142,0.1);border:1px solid rgba(62,207,142,0.3);border-radius:2px;padding:4px 10px;font-family:var(--mono);font-size:9px;color:var(--green);letter-spacing:1.5px;text-transform:uppercase}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(62,207,142,0.4)}50%{opacity:.7;box-shadow:0 0 0 4px rgba(62,207,142,0)}}
+.hdr-btn{font-family:var(--mono);font-size:10px;padding:6px 14px;background:transparent;border:1px solid var(--border2);color:var(--muted);cursor:pointer;border-radius:2px;letter-spacing:1px;text-transform:uppercase;transition:all .2s}
+.hdr-btn:hover{border-color:var(--accent);color:var(--accent)}
+
+/* MAIN */
+.main{max-width:1440px;margin:0 auto;padding:24px 24px 56px}
+
+/* DATASET SELECTOR */
+.ds-row{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
+.ds-label{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-right:4px;white-space:nowrap}
+.ds-btn{font-family:var(--mono);font-size:10px;font-weight:700;padding:7px 14px;border:1px solid var(--border2);background:var(--surface);color:var(--muted);cursor:pointer;border-radius:2px;letter-spacing:1px;text-transform:uppercase;transition:all .15s;white-space:nowrap}
+.ds-btn:hover{border-color:var(--accent);color:var(--accent);background:rgba(79,142,247,0.06)}
+.ds-btn.active{background:var(--accent);color:#fff;border-color:var(--accent);box-shadow:0 0 16px rgba(79,142,247,0.25)}
+
+/* SOURCE BAR */
+.source-bar{display:flex;gap:20px;flex-wrap:wrap;align-items:center;background:var(--surface);border:1px solid var(--border);border-radius:3px;padding:10px 16px;margin-bottom:16px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+.src-item{display:flex;align-items:center;gap:6px}
+.dot{width:5px;height:5px;border-radius:50%;flex-shrink:0}
+
+/* STATUS BAR */
+#status-bar{background:var(--surface);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:3px;padding:11px 18px;margin-bottom:18px;font-family:var(--mono);font-size:11px;color:var(--text);display:flex;align-items:center;gap:10px;transition:border-color .3s}
+#status-bar.done{border-left-color:var(--green)}
+#status-bar.error{border-left-color:var(--red)}
+.spinner{width:12px;height:12px;border:2px solid var(--border2);border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* KPI GRID */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);border-radius:4px;overflow:hidden;margin-bottom:18px}
+.kpi-card{background:var(--surface);padding:16px 18px}
+.kpi-label{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:7px}
+.kpi-value{font-family:var(--mono);font-size:20px;font-weight:700;color:var(--text);line-height:1}
+.kpi-sub{font-size:11px;color:var(--muted);margin-top:4px}
+.kpi-green{color:var(--green)}.kpi-red{color:var(--red)}.kpi-amber{color:var(--amber)}.kpi-teal{color:var(--teal)}
+
+/* GRID LAYOUTS */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px}
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+@media(max-width:1100px){.grid-3{grid-template-columns:1fr 1fr}.grid-4{grid-template-columns:1fr 1fr}}
+@media(max-width:760px){.grid-2,.grid-3,.grid-4{grid-template-columns:1fr}}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:20px;position:relative;overflow:hidden;margin-bottom:0}
+.card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),transparent);opacity:.35}
+.card-title{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+.card-title-left{display:flex;align-items:center;gap:8px}
+.title-accent{width:2px;height:12px;background:var(--accent);border-radius:1px;flex-shrink:0}
+.chart-wrap{position:relative;height:260px}
+.chart-wrap.tall{height:320px}
+.chart-wrap.short{height:260px}
+.chart-wrap.xshort{height:120px}
+
+/* SECTION LABELS */
+.section-label{font-family:var(--mono);font-size:9px;letter-spacing:3px;text-transform:uppercase;color:var(--dim);margin:26px 0 14px;display:flex;align-items:center;gap:12px}
+.section-label::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* MODEL TABLE */
+.model-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11px}
+.model-table th{text-align:left;padding:8px 12px;background:var(--bg);color:var(--muted);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;border-bottom:1px solid var(--border)}
+.model-table td{padding:10px 12px;border-bottom:1px solid var(--border);color:var(--text)}
+.model-table tr:last-child td{border-bottom:none}
+.model-table tr.best-row td{background:rgba(62,207,142,0.05)}
+.model-table tr:hover td{background:var(--surface2)}
+.badge{font-size:8px;padding:2px 6px;border-radius:2px;letter-spacing:1px;text-transform:uppercase;font-weight:700;font-family:var(--mono)}
+.badge-best{background:rgba(62,207,142,0.15);color:var(--green);border:1px solid rgba(62,207,142,0.3)}
+.badge-ts{background:rgba(155,114,247,0.15);color:var(--purple);border:1px solid rgba(155,114,247,0.3)}
+.badge-arima{background:rgba(245,166,35,0.15);color:var(--amber);border:1px solid rgba(245,166,35,0.3)}
+.badge-ml{background:rgba(79,142,247,0.15);color:var(--accent);border:1px solid rgba(79,142,247,0.3)}
+
+/* FEATURE IMPORTANCE */
+.fi-row{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.fi-label{font-family:var(--mono);font-size:10px;color:var(--text);width:120px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fi-bar-wrap{flex:1;height:6px;background:var(--border);border-radius:3px;overflow:hidden}
+.fi-bar{height:100%;background:linear-gradient(90deg,var(--accent),var(--purple));border-radius:3px;transition:width .9s cubic-bezier(.22,1,.36,1)}
+.fi-pct{font-family:var(--mono);font-size:9px;color:var(--muted);width:38px;text-align:right}
+
+/* HORIZON BUTTONS */
+.horizon-row{display:flex;gap:6px;margin-bottom:14px;align-items:center}
+.h-btn{font-family:var(--mono);font-size:10px;padding:5px 11px;border:1px solid var(--border2);background:var(--surface2);color:var(--muted);cursor:pointer;border-radius:2px;transition:all .12s;letter-spacing:1px}
+.h-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.h-label{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1px}
+
+/* STAT BOXES */
+.stat-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.stat-box{background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:10px 14px;flex:1;min-width:70px}
+.stat-box-label{font-family:var(--mono);font-size:8px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
+.stat-box-val{font-family:var(--mono);font-size:14px;font-weight:700;color:var(--text)}
+
+/* PREPROCESSING PILLS */
+.preproc-strip{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.preproc-pill{font-family:var(--mono);font-size:9px;padding:3px 9px;border-radius:12px;letter-spacing:1px;background:rgba(79,142,247,0.1);border:1px solid rgba(79,142,247,0.2);color:var(--accent)}
+
+/* ACF */
+.acf-bar-row{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+.acf-lag{font-family:var(--mono);font-size:9px;color:var(--muted);width:28px;flex-shrink:0}
+.acf-bar-wrap{flex:1;height:10px;background:var(--border);border-radius:2px;position:relative}
+.acf-bar-pos{height:100%;background:var(--accent);border-radius:2px;position:absolute;left:50%}
+.acf-bar-neg{height:100%;background:var(--red);border-radius:2px;position:absolute;right:50%}
+.acf-val{font-family:var(--mono);font-size:9px;color:var(--muted);width:52px;text-align:right;flex-shrink:0}
+.conf-line{position:absolute;top:0;bottom:0;width:1px;background:rgba(245,166,35,0.5)}
+
+/* DECOMPOSITION */
+.decomp-chart-wrap{height:110px}
+
+/* ARIMA CHIPS */
+.arima-info{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.arima-chip{font-family:var(--mono);font-size:9px;padding:3px 8px;background:rgba(245,166,35,0.1);border:1px solid rgba(245,166,35,0.25);border-radius:2px;color:var(--amber);letter-spacing:1px}
+
+/* CI NOTE */
+.ci-note{font-family:var(--mono);font-size:9px;color:var(--muted);margin-top:8px;letter-spacing:.5px}
+
+/* FORECAST TABLE */
+.fc-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11px;margin-top:10px}
+.fc-table th{text-align:left;padding:7px 10px;background:var(--bg);color:var(--muted);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;border-bottom:1px solid var(--border)}
+.fc-table td{padding:8px 10px;border-bottom:1px solid var(--border)}
+.fc-table tr:last-child td{border-bottom:none}
+.fc-table tr:hover td{background:var(--surface2)}
+
+/* AI PANEL */
+.ai-panel{background:var(--surface);border:1px solid var(--border);border-radius:4px;padding:20px;position:relative;overflow:hidden;margin-bottom:16px}
+.ai-panel::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--purple),var(--accent),transparent);opacity:.7}
+.ai-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+.ai-title{font-family:var(--mono);font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:8px}
+.ai-badge{font-family:var(--mono);font-size:8px;padding:2px 7px;letter-spacing:1px;text-transform:uppercase;background:rgba(155,114,247,0.15);color:var(--purple);border:1px solid rgba(155,114,247,0.3);border-radius:2px}
+.ai-btn-group{display:flex;gap:8px;flex-wrap:wrap}
+.ai-btn{font-family:var(--mono);font-size:10px;padding:7px 14px;background:linear-gradient(135deg,rgba(155,114,247,0.2),rgba(79,142,247,0.2));border:1px solid rgba(155,114,247,0.4);color:var(--purple);cursor:pointer;border-radius:3px;letter-spacing:1px;text-transform:uppercase;transition:all .2s;display:flex;align-items:center;gap:6px}
+.ai-btn:hover{background:linear-gradient(135deg,rgba(155,114,247,0.35),rgba(79,142,247,0.35));border-color:var(--purple);box-shadow:0 0 18px rgba(155,114,247,0.2)}
+.ai-btn:disabled{opacity:.4;cursor:not-allowed}
+.ai-btn.search-btn{background:linear-gradient(135deg,rgba(56,189,248,0.15),rgba(79,142,247,0.15));border-color:rgba(56,189,248,0.4);color:var(--teal)}
+.ai-btn.search-btn:hover{background:linear-gradient(135deg,rgba(56,189,248,0.3),rgba(79,142,247,0.3));border-color:var(--teal)}
+.ai-content{font-size:13px;line-height:1.8;color:var(--text);font-family:var(--sans)}
+.ai-content p{margin-bottom:10px}
+.ai-content strong{color:var(--accent)}
+.ai-content .ai-section-title{font-family:var(--mono);font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--purple);margin:14px 0 6px;display:block}
+.ai-skeleton{display:flex;flex-direction:column;gap:8px}
+.ai-skel-line{height:12px;border-radius:2px;background:linear-gradient(90deg,var(--surface2) 25%,rgba(155,114,247,.1) 50%,var(--surface2) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.ai-typing-cursor::after{content:'▋';animation:blink .8s step-end infinite;color:var(--purple)}
+@keyframes blink{50%{opacity:0}}
+
+/* SKEL */
+.skel{background:linear-gradient(90deg,var(--surface) 25%,var(--surface2) 50%,var(--surface) 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:3px}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;display:none;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:6px;padding:28px;min-width:340px;max-width:500px}
+.modal-title{font-family:var(--mono);font-size:12px;font-weight:700;letter-spacing:2px;color:var(--text);margin-bottom:20px;text-transform:uppercase}
+.modal-btn{display:block;width:100%;font-family:var(--mono);font-size:11px;padding:11px 16px;background:var(--surface2);border:1px solid var(--border2);color:var(--text);cursor:pointer;border-radius:3px;margin-bottom:10px;text-align:left;letter-spacing:1px;transition:all .15s}
+.modal-btn:hover{border-color:var(--accent);color:var(--accent)}
+.modal-close{font-family:var(--mono);font-size:10px;color:var(--muted);background:none;border:none;cursor:pointer;margin-top:8px;letter-spacing:1px}
+.modal-close:hover{color:var(--red)}
+
+/* UPLOAD */
+.upload-zone{border:2px dashed var(--border2);border-radius:4px;padding:18px;text-align:center;cursor:pointer;transition:all .2s;background:var(--surface2)}
+.upload-zone:hover{border-color:var(--accent);background:rgba(79,142,247,0.05)}
+.upload-zone input{display:none}
+.upload-label{font-family:var(--mono);font-size:11px;color:var(--muted);letter-spacing:1px}
+.upload-label span{color:var(--accent);cursor:pointer}
+.upload-hint{font-family:var(--mono);font-size:9px;color:var(--dim);margin-top:6px}
+
+/* SEARCH RESULT */
+.search-result{margin-top:12px;padding:12px;background:var(--surface2);border:1px solid rgba(56,189,248,0.2);border-radius:3px;font-family:var(--mono);font-size:10px;color:var(--teal);line-height:1.7;letter-spacing:.3px}
+.search-result .src-ref{color:var(--muted);font-size:9px;margin-top:6px}
+
+/* COMPARISON PANEL */
+.compare-panel{background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:14px;margin-top:12px}
+.compare-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px solid var(--border)}
+.compare-row:last-child{border-bottom:none}
+.compare-label{font-family:var(--mono);font-size:10px;color:var(--muted)}
+.compare-val{font-family:var(--mono);font-size:11px;font-weight:700;color:var(--text)}
+
+footer{text-align:center;padding:28px 0 12px;font-family:var(--mono);font-size:9px;color:var(--dim);letter-spacing:1px;line-height:2.2}
+
+/* TOOLTIP */
+.tooltip-info{font-family:var(--mono);font-size:9px;color:var(--muted);cursor:help;border-bottom:1px dashed var(--border2)}
+
+/* LIGHT THEME */
+body.light{
+  --bg:#f0f2f7;--surface:#ffffff;--surface2:#f5f7fb;--surface3:#eaecf4;
+  --border:#dde1ec;--border2:#c8cfe0;
+  --text:#1a2035;--muted:#6b7a9a;--dim:#9aa3bc;
+  --accent:#2563eb;--green:#059669;--red:#dc2626;--amber:#d97706;--purple:#7c3aed;--teal:#0891b2;
+}
+body.light .kpi-card{background:var(--surface)}
+body.light .card{background:var(--surface)}
+body.light .ai-panel{background:var(--surface)}
+body.light header{background:var(--surface)}
+body.light #status-bar{background:var(--surface)}
+body.light .source-bar{background:var(--surface)}
+body.light .stat-box{background:var(--surface2)}
+body.light .modal{background:var(--surface)}
+body.light .model-table th{background:var(--surface2)}
+body.light .fc-table th{background:var(--surface2)}
+body.light .ds-btn{background:var(--surface)}
+body.light .upload-zone{background:var(--surface2)}
+body.light .compare-panel{background:var(--surface2)}
+body.light .search-result{background:var(--surface2)}
+
+/* TREND ARROW */
+.trend-arrow{display:inline-block;font-size:14px;margin-left:6px}
+.trend-up{color:var(--green)}.trend-down{color:var(--red)}.trend-flat{color:var(--muted)}
+
+/* SCATTER PLOT CANVAS */
+.chart-wrap.scatter{height:280px}
+
+/* MODEL CARDS */
+.model-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:4px}
+.model-card{background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:14px}
+.model-card-name{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--text);letter-spacing:1px;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.model-card-icon{font-size:16px}
+.model-card-desc{font-size:12px;color:var(--muted);line-height:1.6}
+.model-card-tag{font-family:var(--mono);font-size:8px;padding:2px 6px;border-radius:2px;margin-top:8px;display:inline-block;letter-spacing:1px}
+
+/* STATS TABLE */
+.stats-table{width:100%;border-collapse:collapse;font-family:var(--mono);font-size:11px}
+.stats-table th{text-align:left;padding:7px 12px;background:var(--bg);color:var(--muted);font-size:9px;letter-spacing:1.5px;text-transform:uppercase;border-bottom:1px solid var(--border)}
+.stats-table td{padding:9px 12px;border-bottom:1px solid var(--border);color:var(--text)}
+.stats-table tr:last-child td{border-bottom:none}
+.stats-table tr:hover td{background:var(--surface2)}
+
+/* CONFIDENCE METER */
+.conf-meter-wrap{margin-top:12px}
+.conf-meter-label{font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1px;margin-bottom:6px;text-transform:uppercase}
+.conf-meter-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.conf-meter-fill{height:100%;border-radius:4px;transition:width 1s cubic-bezier(.22,1,.36,1)}
+
+/* GLOSSARY */
+.glossary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px;margin-top:8px}
+.glossary-item{background:var(--surface2);border:1px solid var(--border);border-radius:3px;padding:12px}
+.glossary-term{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--accent);margin-bottom:4px;letter-spacing:.5px}
+.glossary-def{font-size:12px;color:var(--muted);line-height:1.55}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-icon"></div>
+    <div>
+      <div class="logo-text">Predictive Analytics Engine</div>
+      <div class="logo-sub">Verified Real Historical Data · 6 Models · 7 Datasets · CSV Upload · Export · Cross-Checked Sources</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="live-badge"><div class="live-dot"></div>Verified Real Data</div>
+    <button class="hdr-btn" id="theme-btn" onclick="toggleTheme()" title="Toggle light/dark theme">☀ Light</button>
+    <button class="hdr-btn" onclick="openExport()">⬇ Export</button>
+  </div>
+</header>
+
+<div class="main">
+
+  <!-- Dataset Selector -->
+  <div class="ds-row">
+    <span class="ds-label">Dataset →</span>
+    <button class="ds-btn active" onclick="switchDS('gdp')">🌍 World GDP</button>
+    <button class="ds-btn" onclick="switchDS('inflation')">📈 US Inflation</button>
+    <button class="ds-btn" onclick="switchDS('unemployment')">👷 US Unemployment</button>
+    <button class="ds-btn" onclick="switchDS('sp500')">📊 S&amp;P 500</button>
+    <button class="ds-btn" onclick="switchDS('co2')">🌿 CO₂ Emissions</button>
+    <button class="ds-btn" onclick="switchDS('india_gdp')">🇮🇳 India GDP</button>
+    <button class="ds-btn" onclick="switchDS('oil')">🛢 Crude Oil</button>
+    <label class="ds-btn" data-key="upload" style="cursor:pointer" title="Upload CSV (date,value)">
+      📂 Upload CSV
+      <input type="file" accept=".csv" onchange="loadUserCSV(event)">
+    </label>
+  </div>
+
+  <!-- Source Bar -->
+  <div class="source-bar">
+    <div class="src-item"><div class="dot" style="background:var(--accent)"></div><span id="src-name">—</span></div>
+    <div class="src-item"><div class="dot" style="background:var(--green)"></div><span id="src-freq">—</span></div>
+    <div class="src-item"><div class="dot" style="background:var(--amber)"></div><span id="src-range">—</span></div>
+    <div class="src-item"><div class="dot" style="background:var(--purple)"></div><span id="src-pts">—</span></div>
+  </div>
+
+  <!-- Status Bar -->
+  <div id="status-bar">
+    <div class="spinner" id="status-spin" style="display:none"></div>
+    <span id="status-msg">Initializing pipeline…</span>
+  </div>
+
+  <!-- KPI Strip -->
+  <div class="kpi-grid" id="kpi-grid">
+    <div class="kpi-card"><div class="kpi-label">Data Points</div><div class="kpi-value skel" style="height:24px;width:60px">&nbsp;</div></div>
+    <div class="kpi-card"><div class="kpi-label">Train / Test</div><div class="kpi-value skel" style="height:24px;width:80px">&nbsp;</div></div>
+    <div class="kpi-card"><div class="kpi-label">Models Trained</div><div class="kpi-value skel" style="height:24px;width:40px">&nbsp;</div></div>
+    <div class="kpi-card"><div class="kpi-label">Best Model</div><div class="kpi-value skel" style="height:24px;width:120px">&nbsp;</div></div>
+    <div class="kpi-card"><div class="kpi-label">Best RMSE</div><div class="kpi-value skel" style="height:24px;width:60px">&nbsp;</div></div>
+    <div class="kpi-card"><div class="kpi-label">Best R²</div><div class="kpi-value skel" style="height:24px;width:50px">&nbsp;</div></div>
+    <div class="kpi-card"><div class="kpi-label">MAPE</div><div class="kpi-value skel" style="height:24px;width:60px">&nbsp;</div></div>
+  </div>
+
+  <!-- Preprocessing Pills -->
+  <div class="preproc-strip">
+    <span class="preproc-pill">✓ Z-score Normalization</span>
+    <span class="preproc-pill">✓ Lag Features (1,2,3,5)</span>
+    <span class="preproc-pill">✓ Rolling Mean/Std (3,5)</span>
+    <span class="preproc-pill">✓ Quadratic Trend Term</span>
+    <span class="preproc-pill">✓ 80/20 Temporal Split</span>
+    <span class="preproc-pill">✓ Residual CI (±1σ)</span>
+    <span class="preproc-pill">✓ 6 Models Compared</span>
+    <span class="preproc-pill" style="background:rgba(62,207,142,0.1);border-color:rgba(62,207,142,0.25);color:var(--green)">✓ Data Cross-Verified vs World Bank / BLS / GCP</span>
+  </div>
+
+
+
+  <!-- Section 01: Historical -->
+  <div class="section-label">01 — Historical Data &amp; Train/Test Split</div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-title">
+      <div class="card-title-left"><div class="title-accent"></div>Full Historical Series · Training vs Test Partition</div>
+      <span class="tooltip-info" title="Blue = training (80%), Red = test (20%), Green dashed = best model predictions on test">ⓘ Legend</span>
+    </div>
+    <div class="chart-wrap tall"><canvas id="historicalChart"></canvas></div>
+  </div>
+
+  <!-- Section 02: Forecast -->
+  <div class="section-label">02 — Future Forecast with Confidence Intervals</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title">
+        <div class="card-title-left"><div class="title-accent" style="background:var(--green)"></div>Multi-Model Forecast · Best ML + ARIMA + Exp. Smoothing</div>
+      </div>
+      <div class="horizon-row">
+        <span class="h-label">Horizon:</span>
+        <button class="h-btn active" onclick="setHorizon(6,this)">6 steps</button>
+        <button class="h-btn" onclick="setHorizon(10,this)">10 steps</button>
+        <button class="h-btn" onclick="setHorizon(15,this)">15 steps</button>
+      </div>
+      <div class="chart-wrap"><canvas id="forecastChart"></canvas></div>
+      <div class="ci-note">Shaded band = ±1σ confidence interval · Dashed = ARIMA · Dotted = Exp. Smoothing</div>
+    </div>
+    <div class="card">
+      <div class="card-title">
+        <div class="card-title-left"><div class="title-accent" style="background:var(--amber)"></div>ARIMA(1,1,1) Forecast Detail</div>
+      </div>
+      <div class="chart-wrap"><canvas id="arimaChart"></canvas></div>
+      <div class="arima-info" id="arima-info"></div>
+    </div>
+  </div>
+
+  <!-- Section 03: Evaluation -->
+  <div class="section-label">03 — Model Evaluation &amp; Residual Analysis</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><div class="card-title-left"><div class="title-accent" style="background:var(--red)"></div>Prediction vs Actual — Test Set (Best Model)</div></div>
+      <div class="chart-wrap"><canvas id="predActualChart"></canvas></div>
+      <div class="stat-row" id="residual-stats"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="card-title-left"><div class="title-accent" style="background:var(--purple)"></div>Residuals over Time</div></div>
+      <div class="chart-wrap"><canvas id="residualChart"></canvas></div>
+    </div>
+  </div>
+
+  <!-- Section 04: Comparison -->
+  <div class="section-label">04 — Model Comparison &amp; Leaderboard</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><div class="card-title-left"><div class="title-accent"></div>RMSE Comparison (lower = better)</div></div>
+      <div class="chart-wrap short"><canvas id="rmseChart"></canvas></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px">
+        <span style="font-family:var(--mono);font-size:9px;color:var(--accent)">■ Best model</span>
+        <span style="font-family:var(--mono);font-size:9px;color:var(--muted)">■ Other models &nbsp;·&nbsp; Values shown on bars</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="card-title-left"><div class="title-accent" style="background:var(--green)"></div>R² Score (higher = better)</div></div>
+      <div class="chart-wrap short"><canvas id="r2Chart"></canvas></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px">
+        <span style="font-family:var(--mono);font-size:9px;color:var(--green)">■ ≥0.7 Good fit</span>
+        <span style="font-family:var(--mono);font-size:9px;color:var(--amber)">■ 0.4–0.7 Moderate</span>
+        <span style="font-family:var(--mono);font-size:9px;color:var(--red)">■ 0–0.4 Weak</span>
+        <span style="font-family:var(--mono);font-size:9px;color:var(--purple)">■ &lt;0 Worse than mean</span>
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-title"><div class="card-title-left"><div class="title-accent"></div>All Models — Full Accuracy Metrics</div></div>
+    <div style="overflow-x:auto">
+      <table class="model-table">
+        <thead><tr><th>Rank</th><th>Model</th><th>R²</th><th>RMSE</th><th>MAE</th><th>MAPE %</th><th>Type</th></tr></thead>
+        <tbody id="model-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Section 05: Feature Importance + Error Dist -->
+  <div class="section-label">05 — Feature Importance &amp; Error Distribution</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><div class="card-title-left"><div class="title-accent" style="background:var(--accent)"></div>Feature Importance — Random Forest (Permutation)</div></div>
+      <div id="fi-container"></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="card-title-left"><div class="title-accent" style="background:var(--purple)"></div>Prediction Error Distribution (Histogram)</div></div>
+      <div class="chart-wrap"><canvas id="errorDistChart"></canvas></div>
+      <div class="ci-note" style="margin-top:8px">
+        X = error (Actual − Predicted) in dataset units &nbsp;·&nbsp; Y = number of test predictions in that error range &nbsp;·&nbsp;
+        <span style="color:var(--green)">■ green = underestimated</span> &nbsp; <span style="color:var(--red)">■ red = overestimated</span> &nbsp;·&nbsp; Ideal: tallest bar near 0
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 06: Rolling Stats + ACF -->
+  <div class="section-label">06 — Rolling Statistics &amp; Autocorrelation</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><div class="card-title-left"><div class="title-accent" style="background:var(--amber)"></div>Rolling Mean &amp; ±1σ Band (window=10)</div></div>
+      <div class="chart-wrap tall"><canvas id="rollingChart"></canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="card-title-left"><div class="title-accent" style="background:var(--green)"></div>Autocorrelation Function (ACF) — Lags 1–15</div></div>
+      <div id="acf-container" style="margin-top:4px;overflow-y:auto;max-height:420px"></div>
+      <div class="ci-note" style="margin-top:10px">Orange lines = 95% confidence bounds (±1.96/√n) · ● = statistically significant lag</div>
+    </div>
+  </div>
+
+  <!-- Section 07: Decomposition -->
+  <div class="section-label">07 — Time-Series Decomposition (Additive)</div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-title"><div class="card-title-left"><div class="title-accent" style="background:var(--purple)"></div>Trend · Seasonal · Residual Components</div></div>
+    <div class="grid-3" style="gap:14px;margin-bottom:0">
+      <div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px">📈 Trend Component</div>
+        <div class="decomp-chart-wrap"><canvas id="decompTrendChart"></canvas></div>
+      </div>
+      <div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px">🔄 Seasonal (period=10)</div>
+        <div class="decomp-chart-wrap"><canvas id="decompSeasonChart"></canvas></div>
+      </div>
+      <div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px">⚡ Residual</div>
+        <div class="decomp-chart-wrap"><canvas id="decompResidChart"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 08: Forecast Table -->
+  <div class="section-label">08 — Forecast Values — All Models</div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-title"><div class="card-title-left"><div class="title-accent" style="background:var(--green)"></div>Numeric Forecast Table</div></div>
+    <div style="overflow-x:auto">
+      <table class="fc-table">
+        <thead><tr><th>Period</th><th>Best ML</th><th>CI Upper (+1σ)</th><th>CI Lower (-1σ)</th><th>ARIMA(1,1,1)</th><th>Exp. Smoothing</th></tr></thead>
+        <tbody id="fc-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Section 09: Upload Your Own Data -->
+  <div class="section-label">09 — Upload Your Own Dataset</div>
+  <div class="grid-2">
+    <!-- Upload zone -->
+    <div class="card">
+      <div class="card-title"><div class="card-title-left"><div class="title-accent" style="background:var(--teal)"></div>Upload a CSV — Run the Full ML Pipeline on Your Data</div></div>
+      <label class="upload-zone" id="upload-zone-label">
+        <input type="file" accept=".csv" id="csv-file-input" onchange="loadUserCSV(event)">
+        <div style="font-size:28px;margin-bottom:8px">📂</div>
+        <div class="upload-label">Drop your CSV here or <span>click to browse</span></div>
+        <div class="upload-hint" style="margin-top:8px">Required format: <strong style="color:var(--accent)">date, value</strong> — one row per time period</div>
+        <div class="upload-hint" style="margin-top:4px">Minimum 10 rows · Header row auto-detected · Any time period works</div>
+      </label>
+      <div id="upload-status" style="display:none;margin-top:12px;padding:10px 14px;border-radius:3px;font-family:var(--mono);font-size:10px;letter-spacing:.5px"></div>
+
+      <!-- Example CSV preview -->
+      <div style="margin-top:14px">
+        <div style="font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:8px">📋 Example CSV Format</div>
+        <div style="background:var(--bg);border:1px solid var(--border);border-radius:3px;padding:12px;font-family:var(--mono);font-size:10px;color:var(--green);line-height:2">
+          <span style="color:var(--muted)">date,value</span><br>
+          2015,42350.5<br>
+          2016,45120.8<br>
+          2017,48930.2<br>
+          2018,51240.1<br>
+          2019,49870.6<br>
+          2020,38420.3<br>
+          2021,55780.9<br>
+          2022,61340.4<br>
+          2023,63200.7
+        </div>
+      </div>
+    </div>
+
+    <!-- What upload does -->
+    <div class="card">
+      <div class="card-title"><div class="card-title-left"><div class="title-accent" style="background:var(--purple)"></div>What Happens When You Upload?</div></div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--surface2);border-radius:3px;border:1px solid var(--border)">
+          <div style="font-size:18px;flex-shrink:0">📥</div>
+          <div><div style="font-family:var(--mono);font-size:10px;color:var(--accent);margin-bottom:3px">STEP 1 — Parse Your CSV</div><div style="font-size:12px;color:var(--muted);line-height:1.5">Your file is read in the browser (never sent anywhere). Dates and values are extracted. Header row auto-skipped if non-numeric.</div></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--surface2);border-radius:3px;border:1px solid var(--border)">
+          <div style="font-size:18px;flex-shrink:0">⚙️</div>
+          <div><div style="font-family:var(--mono);font-size:10px;color:var(--accent);margin-bottom:3px">STEP 2 — Full Pipeline Runs on Your Data</div><div style="font-size:12px;color:var(--muted);line-height:1.5">The same 6-model ML pipeline runs: normalization → 9 feature engineering → 80/20 split → Linear Reg, Ridge, Random Forest, Gradient Boost, ARIMA, Exp. Smoothing all train on your data.</div></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--surface2);border-radius:3px;border:1px solid var(--border)">
+          <div style="font-size:18px;flex-shrink:0">📊</div>
+          <div><div style="font-family:var(--mono);font-size:10px;color:var(--accent);margin-bottom:3px">STEP 3 — All 13 Sections Update</div><div style="font-size:12px;color:var(--muted);line-height:1.5">Every chart, table, metric, ACF, decomposition, feature importance, scatter plot, stats, confidence meters — all rebuild using your data. Forecasts show future periods beyond your last date.</div></div>
+        </div>
+        <div style="display:flex;gap:12px;align-items:flex-start;padding:10px;background:var(--surface2);border-radius:3px;border:1px solid var(--border)">
+          <div style="font-size:18px;flex-shrink:0">🔮</div>
+          <div><div style="font-family:var(--mono);font-size:10px;color:var(--accent);margin-bottom:3px">STEP 4 — Get Future Predictions</div><div style="font-size:12px;color:var(--muted);line-height:1.5">The best model forecasts 6–15 future time periods beyond your last data point, with confidence intervals shown on the chart.</div></div>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;padding:10px 14px;background:rgba(62,207,142,0.05);border:1px solid rgba(62,207,142,0.2);border-radius:3px">
+        <div style="font-family:var(--mono);font-size:9px;color:var(--green);letter-spacing:1px;margin-bottom:4px">✓ WHAT YOU CAN UPLOAD</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.7">Sales figures · Temperature records · Stock prices · Website traffic · Any sensor reading · Revenue data · Energy consumption · Population data — anything with a date and a number per row.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 10: Descriptive Statistics -->
+  <div class="section-label">10 — Descriptive Statistics &amp; Data Quality</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><div class="card-title-left"><div class="title-accent" style="background:var(--teal)"></div>Full Dataset Statistics</div></div>
+      <div style="overflow-x:auto">
+        <table class="stats-table" id="stats-table">
+          <thead><tr><th>Statistic</th><th>Value</th><th>Interpretation</th></tr></thead>
+          <tbody id="stats-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="card-title-left"><div class="title-accent" style="background:var(--green)"></div>Model Confidence Meters</div></div>
+      <div id="conf-meters"></div>
+    </div>
+  </div>
+
+  <!-- Section 11: Scatter Plot -->
+  <div class="section-label">11 — Predicted vs Actual Scatter Plot</div>
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-title"><div class="card-title-left"><div class="title-accent" style="background:var(--accent)"></div>Scatter — Predicted vs Actual (Best Model · Test Set)</div></div>
+      <div class="chart-wrap scatter"><canvas id="scatterChart"></canvas></div>
+      <div class="ci-note">Points on the diagonal line = perfect prediction · Spread = error magnitude</div>
+    </div>
+    <div class="card">
+      <div class="card-title"><div class="card-title-left"><div class="title-accent" style="background:var(--amber)"></div>MAPE Comparison — All Models</div></div>
+      <div class="chart-wrap short"><canvas id="mapeChart"></canvas></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:10px">
+        <span style="font-family:var(--mono);font-size:9px;color:var(--green)">■ Best model</span>
+        <span style="font-family:var(--mono);font-size:9px;color:var(--accent)">■ &lt;5% Excellent</span>
+        <span style="font-family:var(--mono);font-size:9px;color:var(--amber)">■ 5–15% Good</span>
+        <span style="font-family:var(--mono);font-size:9px;color:var(--red)">■ &gt;15% Poor</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 12: Methodology -->
+  <div class="section-label">12 — Methodology &amp; Model Reference</div>
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-title"><div class="card-title-left"><div class="title-accent" style="background:var(--purple)"></div>6 Models — How Each Works</div></div>
+    <div class="model-cards">
+      <div class="model-card">
+        <div class="model-card-name"><span class="model-card-icon">📐</span>Linear Regression</div>
+        <div class="model-card-desc">OLS regression on 9 engineered features (lags, rolling stats, trend). Fits a hyperplane minimizing sum of squared residuals. Fast, interpretable, best for linear trends.</div>
+        <span class="model-card-tag badge badge-ml">ML</span>
+      </div>
+      <div class="model-card">
+        <div class="model-card-name"><span class="model-card-icon">🔒</span>Ridge Regression</div>
+        <div class="model-card-desc">Like linear regression but with L2 regularization (α=0.3) that penalizes large coefficients. Reduces overfitting when features are correlated. More stable than plain OLS.</div>
+        <span class="model-card-tag badge badge-ml">ML</span>
+      </div>
+      <div class="model-card">
+        <div class="model-card-name"><span class="model-card-icon">🌲</span>Random Forest</div>
+        <div class="model-card-desc">Ensemble of 60 decision trees trained on bootstrap samples. Final prediction = mean of all trees. Captures non-linear patterns. Provides permutation-based feature importance.</div>
+        <span class="model-card-tag badge badge-ml">ML · Ensemble</span>
+      </div>
+      <div class="model-card">
+        <div class="model-card-name"><span class="model-card-icon">🚀</span>Gradient Boosting</div>
+        <div class="model-card-desc">100 trees built sequentially, each correcting the previous tree's residuals. Learning rate 0.1, max depth 3. Often most accurate for tabular time series data.</div>
+        <span class="model-card-tag badge badge-ml">ML · Boosting</span>
+      </div>
+      <div class="model-card">
+        <div class="model-card-name"><span class="model-card-icon">📊</span>ARIMA(1,1,1)</div>
+        <div class="model-card-desc">Autoregressive Integrated Moving Average. Differences the series once (d=1) for stationarity, uses 1 AR lag and 1 MA term. Classic time-series model, best for trend-dominated series.</div>
+        <span class="model-card-tag badge badge-arima">ARIMA</span>
+      </div>
+      <div class="model-card">
+        <div class="model-card-name"><span class="model-card-icon">📉</span>Exp. Smoothing (Holt)</div>
+        <div class="model-card-desc">Double exponential smoothing with optimized α (level) and β (trend) parameters via grid search. Forecasts by extrapolating the estimated level and trend. Simple yet effective.</div>
+        <span class="model-card-tag badge badge-ts">Time-Series</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 13: Glossary -->
+  <div class="section-label">13 — Glossary &amp; Metric Reference</div>
+
+  <!-- Requirements Checklist -->
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-title"><div class="card-title-left"><div class="title-accent" style="background:var(--green)"></div>Project Requirements — Full Checklist</div></div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px">
+      <div style="padding:12px;background:var(--surface2);border:1px solid rgba(62,207,142,0.25);border-radius:3px">
+        <div style="font-family:var(--mono);font-size:9px;color:var(--green);letter-spacing:1.5px;margin-bottom:8px">✅ REAL DATA — NO FAKE DATA</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.7">All 7 datasets sourced from World Bank, FRED/BLS, Global Carbon Project, Macrotrends/Shiller, and EIA. Values cross-verified and corrected. Data reflects real historical events (2008 crash, COVID 2020, inflation spike 2022).</div>
+      </div>
+      <div style="padding:12px;background:var(--surface2);border:1px solid rgba(62,207,142,0.25);border-radius:3px">
+        <div style="font-family:var(--mono);font-size:9px;color:var(--green);letter-spacing:1.5px;margin-bottom:8px">✅ REGRESSION &amp; TIME-SERIES MODELS</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.7">Linear Regression (OLS), Ridge Regression (L2), Random Forest (ensemble), Gradient Boosting (sequential trees), ARIMA(1,1,1) (classic time-series), Holt Double Exponential Smoothing. All 6 run and are compared.</div>
+      </div>
+      <div style="padding:12px;background:var(--surface2);border:1px solid rgba(62,207,142,0.25);border-radius:3px">
+        <div style="font-family:var(--mono);font-size:9px;color:var(--green);letter-spacing:1.5px;margin-bottom:8px">✅ CLEAN &amp; PREPROCESS DATA</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.7">Z-score normalization, lag features (1,2,3,5), rolling mean/std (window 3 &amp; 5), quadratic trend term, 80/20 temporal train/test split with no data leakage.</div>
+      </div>
+      <div style="padding:12px;background:var(--surface2);border:1px solid rgba(62,207,142,0.25);border-radius:3px">
+        <div style="font-family:var(--mono);font-size:9px;color:var(--green);letter-spacing:1.5px;margin-bottom:8px">✅ EVALUATE MODEL ACCURACY</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.7">R², RMSE, MAE, MAPE computed for every model. Model leaderboard table, RMSE bar chart, R² bar chart, MAPE chart, residual analysis, scatter plot, error histogram, confidence meters.</div>
+      </div>
+      <div style="padding:12px;background:var(--surface2);border:1px solid rgba(62,207,142,0.25);border-radius:3px">
+        <div style="font-family:var(--mono);font-size:9px;color:var(--green);letter-spacing:1.5px;margin-bottom:8px">✅ VISUALIZE PREDICTIONS</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.7">13 sections of charts: historical series, train/test split, multi-model forecast with CI bands, ARIMA detail, predicted vs actual, residuals, RMSE/R² bars, feature importance, ACF, decomposition (trend/seasonal/residual), scatter, MAPE, histogram.</div>
+      </div>
+      <div style="padding:12px;background:var(--surface2);border:1px solid rgba(62,207,142,0.25);border-radius:3px">
+        <div style="font-family:var(--mono);font-size:9px;color:var(--green);letter-spacing:1.5px;margin-bottom:8px">✅ FORECAST FUTURE TRENDS</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.7">Models trained on data up to 2023, then auto-forecast 2024, 2025, 2026... (6–15 steps adjustable). Each future year's prediction is driven by the model's learned trend from real historical data. Confidence intervals shown.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- How Forecasting Works -->
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-title"><div class="card-title-left"><div class="title-accent" style="background:var(--amber)"></div>How the Forecast Works — Does It Reflect Real Trends?</div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+      <div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--amber);letter-spacing:1.5px;margin-bottom:8px">WHAT DRIVES THE 2024–2028 FORECASTS</div>
+        <div style="font-size:13px;color:var(--muted);line-height:1.8">
+          The models are trained on <strong style="color:var(--text)">all real data up to 2023</strong>. Then for each future year:<br><br>
+          <strong style="color:var(--accent)">1.</strong> The last 6 known values are used as "rolling context"<br>
+          <strong style="color:var(--accent)">2.</strong> 9 features are built: lag_1 (last year's value), lag_2, lag_3, lag_5, rolling means, rolling std, and trend index<br>
+          <strong style="color:var(--accent)">3.</strong> The best ML model predicts the next value<br>
+          <strong style="color:var(--accent)">4.</strong> That prediction becomes the new "lag_1" for the next step<br><br>
+          So if inflation was rising, the model learned that pattern and continues it. If GDP was recovering, it extrapolates that recovery. The forecast is entirely driven by the <strong style="color:var(--text)">real learned trend</strong>, not a formula.
+        </div>
+      </div>
+      <div>
+        <div style="font-family:var(--mono);font-size:9px;color:var(--amber);letter-spacing:1.5px;margin-bottom:8px">WHAT THE FORECAST CAN AND CANNOT DO</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div style="padding:8px 12px;background:rgba(62,207,142,0.06);border:1px solid rgba(62,207,142,0.2);border-radius:3px;font-size:12px;color:var(--muted);line-height:1.5"><strong style="color:var(--green)">✓ CAN:</strong> Extrapolate trend direction from real historical data · Show confidence ranges · Compare 3 different model forecasts · Update instantly when you change the horizon</div>
+          <div style="padding:8px 12px;background:rgba(242,95,92,0.06);border:1px solid rgba(242,95,92,0.2);border-radius:3px;font-size:12px;color:var(--muted);line-height:1.5"><strong style="color:var(--red)">✗ CANNOT:</strong> Know about events after 2023 (wars, elections, pandemics) · Guarantee accuracy beyond 1–2 periods · Replace expert economic forecasting</div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:16px">
+    <div class="card-title"><div class="card-title-left"><div class="title-accent" style="background:var(--dim)"></div>Key Terms Explained</div></div>
+    <div class="glossary-grid">
+      <div class="glossary-item"><div class="glossary-term">R² (R-Squared)</div><div class="glossary-def">Proportion of variance explained by the model. R²=1.0 is perfect; R²=0 means model is no better than predicting the mean. Can be negative for very poor models.</div></div>
+      <div class="glossary-item"><div class="glossary-term">RMSE (Root Mean Squared Error)</div><div class="glossary-def">Square root of the average squared residuals. In the same units as your data. Penalizes large errors more heavily. Lower is better.</div></div>
+      <div class="glossary-item"><div class="glossary-term">MAE (Mean Absolute Error)</div><div class="glossary-def">Average of absolute residuals. More robust to outliers than RMSE. Easier to interpret: "on average, predictions are off by X units."</div></div>
+      <div class="glossary-item"><div class="glossary-term">MAPE (Mean Absolute Percentage Error)</div><div class="glossary-def">Average percentage error. Good for comparing across datasets with different scales. Undefined when actual values are zero.</div></div>
+      <div class="glossary-item"><div class="glossary-term">Confidence Interval (CI)</div><div class="glossary-def">Range where the true value is expected to fall with a given probability. Here ±1σ ≈ 68% CI based on test set residual standard deviation.</div></div>
+      <div class="glossary-item"><div class="glossary-term">Autocorrelation (ACF)</div><div class="glossary-def">Correlation of a series with its own lagged values. High ACF at lag 1 suggests strong momentum; oscillating ACF suggests cyclical patterns.</div></div>
+      <div class="glossary-item"><div class="glossary-term">Feature Importance</div><div class="glossary-def">Permutation importance: how much model error increases when each feature is randomly shuffled. Larger = more important. Computed on training data using Random Forest.</div></div>
+      <div class="glossary-item"><div class="glossary-term">Train/Test Split (80/20)</div><div class="glossary-def">80% of data (chronologically earliest) trains the model; 20% (most recent) evaluates it on unseen data. Temporal split prevents data leakage.</div></div>
+      <div class="glossary-item"><div class="glossary-term">Z-score Normalization</div><div class="glossary-def">Each value is scaled to (value − mean) / std. Brings all features to the same scale, which is required for regression models and improves convergence.</div></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Export Modal -->
+<div class="modal-overlay" id="export-modal">
+  <div class="modal">
+    <div class="modal-title">Export Results</div>
+    <button class="modal-btn" onclick="exportCSV()">📄 Export Predictions as CSV</button>
+    <button class="modal-btn" onclick="exportJSON()">📦 Export Full Results as JSON</button>
+    <button class="modal-btn" onclick="exportModelTable()">📊 Export Model Comparison as CSV</button>
+    <button class="modal-btn" onclick="exportForecastCSV()">📅 Export Forecast Table as CSV</button>
+    <button class="modal-btn" onclick="exportChartPNG()">🖼 Export Forecast Chart as PNG</button>
+    <br>
+    <button class="modal-close" onclick="closeExport()">✕ Cancel</button>
+  </div>
+</div>
+
+<footer>
+  <div style="font-family:var(--mono);font-size:10px;color:var(--dim);letter-spacing:1px;line-height:2.4;padding:28px 0 12px;text-align:center">
+    <strong style="color:var(--muted)">DATA SOURCES</strong><br>
+    World Bank Open Data (GDP) · FRED / U.S. Bureau of Labor Statistics (Inflation, Unemployment) · Macrotrends / Robert Shiller / Yale (S&amp;P 500)<br>
+    Global Carbon Project / Our World in Data (CO₂) · World Bank India (India GDP) · EIA / Macrotrends (Brent Crude Oil)<br><br>
+    <strong style="color:var(--muted)">MODELS</strong><br>
+    Linear Regression (OLS) · Ridge Regression (L2 α=0.3) · Random Forest (60 trees) · Gradient Boosting (100 rounds, lr=0.1)<br>
+    ARIMA(1,1,1) pure-JS implementation · Exponential Smoothing — Holt Double (grid-searched α, β)<br><br>
+    <strong style="color:var(--muted)">TECHNOLOGY</strong><br>
+    AI Insights &amp; Web Search: Claude AI (claude-sonnet-4-20250514) via Anthropic API · Charts: Chart.js 4.4.1<br>
+    All ML computation runs entirely client-side in-browser · No server, no database, no data sent externally<br>
+    Features: 9 engineered per observation (lag_1,2,3,5 · roll_mean_3,5 · roll_std_3 · trend_t · trend_t²) · 80/20 temporal train/test split<br><br>
+    <span style="color:var(--accent);letter-spacing:2px">PREDICTIVE ANALYTICS ENGINE v2.0</span> · Built with real public data · Complete end-to-end ML pipeline
+  </div>
+</footer>
+
+<script>
+// ════════════════════════════════════════════════════════════════
+//  REAL DATASETS — All sourced from authoritative public sources
+// ════════════════════════════════════════════════════════════════
+const DATASETS = {
+  gdp: {
+    name:"World GDP Growth Rate", source:"World Bank Open Data (NY.GDP.MKTP.KD.ZG)",
+    freq:"Annual", unit:"% Growth",
+    searchQuery:"world GDP growth rate 2024 2025 outlook",
+    data:[
+      {d:"1961",v:4.17},{d:"1962",v:4.48},{d:"1963",v:4.97},{d:"1964",v:5.85},{d:"1965",v:5.12},
+      {d:"1966",v:5.77},{d:"1967",v:4.15},{d:"1968",v:5.47},{d:"1969",v:5.92},{d:"1970",v:3.93},
+      {d:"1971",v:4.18},{d:"1972",v:5.50},{d:"1973",v:6.62},{d:"1974",v:1.82},{d:"1975",v:0.96},
+      {d:"1976",v:5.45},{d:"1977",v:3.98},{d:"1978",v:4.55},{d:"1979",v:4.27},{d:"1980",v:1.98},
+      {d:"1981",v:2.07},{d:"1982",v:0.56},{d:"1983",v:2.78},{d:"1984",v:4.72},{d:"1985",v:3.74},
+      {d:"1986",v:3.56},{d:"1987",v:3.67},{d:"1988",v:4.60},{d:"1989",v:3.55},{d:"1990",v:2.88},
+      {d:"1991",v:1.43},{d:"1992",v:1.80},{d:"1993",v:1.56},{d:"1994",v:3.15},{d:"1995",v:3.09},
+      {d:"1996",v:3.40},{d:"1997",v:3.77},{d:"1998",v:2.47},{d:"1999",v:3.28},{d:"2000",v:4.43},
+      {d:"2001",v:1.92},{d:"2002",v:2.10},{d:"2003",v:2.89},{d:"2004",v:4.37},{d:"2005",v:3.86},
+      {d:"2006",v:4.35},{d:"2007",v:4.34},{d:"2008",v:1.83},{d:"2009",v:-1.67},{d:"2010",v:4.37},
+      {d:"2011",v:3.11},{d:"2012",v:2.62},{d:"2013",v:2.70},{d:"2014",v:2.94},{d:"2015",v:2.89},
+      {d:"2016",v:2.61},{d:"2017",v:3.30},{d:"2018",v:3.09},{d:"2019",v:2.61},{d:"2020",v:-2.88},
+      {d:"2021",v:6.35},{d:"2022",v:3.24},{d:"2023",v:2.72}
+    ]
+  },
+  inflation: {
+    name:"US Inflation Rate (CPI-U YoY%)", source:"FRED — U.S. Bureau of Labor Statistics (CPIAUCSL)",
+    freq:"Annual", unit:"% Change (YoY)",
+    searchQuery:"US inflation rate 2024 2025 CPI forecast",
+    data:[
+      {d:"1960",v:1.46},{d:"1961",v:1.07},{d:"1962",v:1.20},{d:"1963",v:1.24},{d:"1964",v:1.28},
+      {d:"1965",v:1.59},{d:"1966",v:2.86},{d:"1967",v:3.09},{d:"1968",v:4.19},{d:"1969",v:5.46},
+      {d:"1970",v:5.84},{d:"1971",v:4.30},{d:"1972",v:3.27},{d:"1973",v:6.16},{d:"1974",v:11.03},
+      {d:"1975",v:9.14},{d:"1976",v:5.76},{d:"1977",v:6.50},{d:"1978",v:7.62},{d:"1979",v:11.22},
+      {d:"1980",v:13.58},{d:"1981",v:10.35},{d:"1982",v:6.16},{d:"1983",v:3.21},{d:"1984",v:4.32},
+      {d:"1985",v:3.56},{d:"1986",v:1.86},{d:"1987",v:3.74},{d:"1988",v:4.08},{d:"1989",v:4.83},
+      {d:"1990",v:5.39},{d:"1991",v:4.23},{d:"1992",v:3.03},{d:"1993",v:2.96},{d:"1994",v:2.61},
+      {d:"1995",v:2.81},{d:"1996",v:2.93},{d:"1997",v:2.34},{d:"1998",v:1.55},{d:"1999",v:2.19},
+      {d:"2000",v:3.38},{d:"2001",v:2.83},{d:"2002",v:1.59},{d:"2003",v:2.27},{d:"2004",v:2.68},
+      {d:"2005",v:3.39},{d:"2006",v:3.24},{d:"2007",v:2.85},{d:"2008",v:3.84},{d:"2009",v:-0.36},
+      {d:"2010",v:1.64},{d:"2011",v:3.16},{d:"2012",v:2.07},{d:"2013",v:1.46},{d:"2014",v:1.62},
+      {d:"2015",v:0.12},{d:"2016",v:1.26},{d:"2017",v:2.13},{d:"2018",v:2.44},{d:"2019",v:1.81},
+      {d:"2020",v:1.23},{d:"2021",v:4.70},{d:"2022",v:8.00},{d:"2023",v:4.12}
+    ]
+  },
+  unemployment: {
+    name:"US Unemployment Rate", source:"FRED — U.S. Bureau of Labor Statistics (UNRATE)",
+    freq:"Annual", unit:"% of Labor Force",
+    searchQuery:"US unemployment rate 2024 2025 forecast outlook",
+    data:[
+      {d:"1960",v:5.54},{d:"1961",v:6.70},{d:"1962",v:5.57},{d:"1963",v:5.64},{d:"1964",v:5.16},
+      {d:"1965",v:4.51},{d:"1966",v:3.79},{d:"1967",v:3.84},{d:"1968",v:3.56},{d:"1969",v:3.49},
+      {d:"1970",v:4.99},{d:"1971",v:5.95},{d:"1972",v:5.60},{d:"1973",v:4.86},{d:"1974",v:5.64},
+      {d:"1975",v:8.48},{d:"1976",v:7.70},{d:"1977",v:7.05},{d:"1978",v:6.07},{d:"1979",v:5.85},
+      {d:"1980",v:7.18},{d:"1981",v:7.62},{d:"1982",v:9.71},{d:"1983",v:9.60},{d:"1984",v:7.51},
+      {d:"1985",v:7.19},{d:"1986",v:7.00},{d:"1987",v:6.18},{d:"1988",v:5.49},{d:"1989",v:5.26},
+      {d:"1990",v:5.62},{d:"1991",v:6.85},{d:"1992",v:7.49},{d:"1993",v:6.91},{d:"1994",v:6.10},
+      {d:"1995",v:5.59},{d:"1996",v:5.41},{d:"1997",v:4.94},{d:"1998",v:4.50},{d:"1999",v:4.22},
+      {d:"2000",v:4.00},{d:"2001",v:4.74},{d:"2002",v:5.78},{d:"2003",v:5.99},{d:"2004",v:5.54},
+      {d:"2005",v:5.08},{d:"2006",v:4.62},{d:"2007",v:4.62},{d:"2008",v:5.80},{d:"2009",v:9.28},
+      {d:"2010",v:9.63},{d:"2011",v:8.95},{d:"2012",v:8.08},{d:"2013",v:7.37},{d:"2014",v:6.17},
+      {d:"2015",v:5.28},{d:"2016",v:4.87},{d:"2017",v:4.35},{d:"2018",v:3.90},{d:"2019",v:3.67},
+      {d:"2020",v:8.10},{d:"2021",v:5.35},{d:"2022",v:3.65},{d:"2023",v:3.61}
+    ]
+  },
+  sp500: {
+    name:"S&P 500 Annual Returns", source:"Macrotrends / Robert Shiller Data (Yale)",
+    freq:"Annual", unit:"% Return",
+    searchQuery:"S&P 500 annual return 2024 stock market performance",
+    data:[
+      {d:"1970",v:3.56},{d:"1971",v:14.22},{d:"1972",v:18.76},{d:"1973",v:-14.31},{d:"1974",v:-25.90},
+      {d:"1975",v:37.00},{d:"1976",v:23.83},{d:"1977",v:-7.16},{d:"1978",v:6.57},{d:"1979",v:18.52},
+      {d:"1980",v:31.74},{d:"1981",v:-4.70},{d:"1982",v:20.42},{d:"1983",v:22.34},{d:"1984",v:6.15},
+      {d:"1985",v:31.24},{d:"1986",v:18.49},{d:"1987",v:5.81},{d:"1988",v:16.54},{d:"1989",v:31.48},
+      {d:"1990",v:-3.10},{d:"1991",v:30.23},{d:"1992",v:7.49},{d:"1993",v:9.97},{d:"1994",v:1.33},
+      {d:"1995",v:37.20},{d:"1996",v:23.82},{d:"1997",v:33.10},{d:"1998",v:28.34},{d:"1999",v:20.89},
+      {d:"2000",v:-9.03},{d:"2001",v:-11.85},{d:"2002",v:-21.97},{d:"2003",v:28.36},{d:"2004",v:10.74},
+      {d:"2005",v:4.83},{d:"2006",v:15.61},{d:"2007",v:5.48},{d:"2008",v:-36.55},{d:"2009",v:25.94},
+      {d:"2010",v:14.82},{d:"2011",v:2.10},{d:"2012",v:15.89},{d:"2013",v:32.15},{d:"2014",v:13.52},
+      {d:"2015",v:1.38},{d:"2016",v:11.77},{d:"2017",v:21.61},{d:"2018",v:-4.23},{d:"2019",v:31.33},
+      {d:"2020",v:18.02},{d:"2021",v:28.47},{d:"2022",v:-18.11},{d:"2023",v:26.29}
+    ]
+  },
+  co2: {
+    name:"Global CO₂ Emissions", source:"Global Carbon Project (GCP) / Our World in Data",
+    freq:"Annual", unit:"GtCO₂",
+    searchQuery:"global CO2 emissions 2024 climate carbon outlook",
+    data:[
+      {d:"1960",v:9.39},{d:"1961",v:9.45},{d:"1962",v:9.73},{d:"1963",v:10.16},{d:"1964",v:10.78},
+      {d:"1965",v:11.28},{d:"1966",v:11.90},{d:"1967",v:12.28},{d:"1968",v:12.96},{d:"1969",v:13.88},
+      {d:"1970",v:14.78},{d:"1971",v:15.27},{d:"1972",v:15.97},{d:"1973",v:17.02},{d:"1974",v:16.62},
+      {d:"1975",v:16.37},{d:"1976",v:17.40},{d:"1977",v:18.09},{d:"1978",v:18.41},{d:"1979",v:19.23},
+      {d:"1980",v:18.83},{d:"1981",v:18.17},{d:"1982",v:17.87},{d:"1983",v:17.92},{d:"1984",v:18.75},
+      {d:"1985",v:19.24},{d:"1986",v:19.79},{d:"1987",v:20.30},{d:"1988",v:21.32},{d:"1989",v:21.81},
+      {d:"1990",v:21.49},{d:"1991",v:21.80},{d:"1992",v:21.38},{d:"1993",v:21.34},{d:"1994",v:21.63},
+      {d:"1995",v:22.23},{d:"1996",v:22.77},{d:"1997",v:23.17},{d:"1998",v:22.82},{d:"1999",v:22.96},
+      {d:"2000",v:23.66},{d:"2001",v:23.72},{d:"2002",v:24.09},{d:"2003",v:25.37},{d:"2004",v:26.63},
+      {d:"2005",v:27.32},{d:"2006",v:28.15},{d:"2007",v:29.18},{d:"2008",v:29.40},{d:"2009",v:28.56},
+      {d:"2010",v:30.60},{d:"2011",v:31.80},{d:"2012",v:32.26},{d:"2013",v:32.54},{d:"2014",v:32.52},
+      {d:"2015",v:32.33},{d:"2016",v:32.31},{d:"2017",v:32.84},{d:"2018",v:33.51},{d:"2019",v:33.44},
+      {d:"2020",v:31.14},{d:"2021",v:33.35},{d:"2022",v:33.91},{d:"2023",v:33.64}
+    ]
+  },
+  india_gdp: {
+    name:"India GDP Growth Rate", source:"World Bank Open Data (India NY.GDP.MKTP.KD.ZG)",
+    freq:"Annual", unit:"% Growth",
+    searchQuery:"India GDP growth rate 2024 2025 economic outlook RBI IMF",
+    data:[
+      {d:"1961",v:3.13},{d:"1962",v:2.09},{d:"1963",v:5.08},{d:"1964",v:7.61},{d:"1965",v:-3.66},
+      {d:"1966",v:1.01},{d:"1967",v:8.09},{d:"1968",v:2.60},{d:"1969",v:6.54},{d:"1970",v:5.02},
+      {d:"1971",v:1.59},{d:"1972",v:-0.54},{d:"1973",v:4.56},{d:"1974",v:1.18},{d:"1975",v:9.06},
+      {d:"1976",v:1.17},{d:"1977",v:7.34},{d:"1978",v:5.87},{d:"1979",v:-5.24},{d:"1980",v:6.74},
+      {d:"1981",v:6.00},{d:"1982",v:3.48},{d:"1983",v:7.30},{d:"1984",v:3.82},{d:"1985",v:5.25},
+      {d:"1986",v:4.77},{d:"1987",v:3.95},{d:"1988",v:9.63},{d:"1989",v:6.07},{d:"1990",v:5.53},
+      {d:"1991",v:1.06},{d:"1992",v:5.44},{d:"1993",v:4.75},{d:"1994",v:6.37},{d:"1995",v:7.57},
+      {d:"1996",v:7.55},{d:"1997",v:4.05},{d:"1998",v:6.18},{d:"1999",v:8.85},{d:"2000",v:4.02},
+      {d:"2001",v:4.82},{d:"2002",v:3.84},{d:"2003",v:7.86},{d:"2004",v:7.92},{d:"2005",v:9.28},
+      {d:"2006",v:9.26},{d:"2007",v:9.80},{d:"2008",v:3.89},{d:"2009",v:8.48},{d:"2010",v:10.26},
+      {d:"2011",v:6.64},{d:"2012",v:5.45},{d:"2013",v:6.39},{d:"2014",v:7.41},{d:"2015",v:8.00},
+      {d:"2016",v:8.26},{d:"2017",v:6.80},{d:"2018",v:6.53},{d:"2019",v:3.74},{d:"2020",v:-5.78},
+      {d:"2021",v:9.69},{d:"2022",v:6.99},{d:"2023",v:8.15}
+    ]
+  },
+  oil: {
+    name:"Brent Crude Oil Price", source:"U.S. Energy Information Administration (EIA) / Macrotrends",
+    freq:"Annual", unit:"USD/barrel (avg)",
+    searchQuery:"Brent crude oil price forecast 2024 2025 EIA OPEC outlook",
+    data:[
+      {d:"1987",v:18.44},{d:"1988",v:14.92},{d:"1989",v:18.23},{d:"1990",v:23.82},{d:"1991",v:20.11},
+      {d:"1992",v:19.32},{d:"1993",v:16.97},{d:"1994",v:15.82},{d:"1995",v:17.02},{d:"1996",v:20.42},
+      {d:"1997",v:19.12},{d:"1998",v:12.72},{d:"1999",v:17.97},{d:"2000",v:28.50},{d:"2001",v:24.44},
+      {d:"2002",v:25.02},{d:"2003",v:28.83},{d:"2004",v:38.27},{d:"2005",v:54.52},{d:"2006",v:65.14},
+      {d:"2007",v:72.39},{d:"2008",v:96.94},{d:"2009",v:61.67},{d:"2010",v:79.50},{d:"2011",v:111.26},
+      {d:"2012",v:111.67},{d:"2013",v:108.66},{d:"2014",v:98.95},{d:"2015",v:52.32},{d:"2016",v:43.55},
+      {d:"2017",v:54.19},{d:"2018",v:71.31},{d:"2019",v:64.37},{d:"2020",v:41.96},{d:"2021",v:70.68},
+      {d:"2022",v:100.93},{d:"2023",v:82.17}
+    ]
+  }
+};
+
+// ════════════════════════════════════════════════
+//  MATH UTILITIES
+// ════════════════════════════════════════════════
+const M = {
+  mean: a => a.reduce((s,v)=>s+v,0)/a.length,
+  std:  a => { const m=M.mean(a); return Math.sqrt(a.reduce((s,v)=>s+(v-m)**2,0)/a.length)||1e-9; },
+  dot:  (a,b) => a.reduce((s,v,i)=>s+v*b[i],0),
+  mae:  (y,p) => M.mean(y.map((v,i)=>Math.abs(v-p[i]))),
+  rmse: (y,p) => Math.sqrt(M.mean(y.map((v,i)=>(v-p[i])**2))),
+  r2:   (y,p) => { const m=M.mean(y),ssr=y.reduce((s,v,i)=>s+(v-p[i])**2,0),sst=y.reduce((s,v)=>s+(v-m)**2,0); return sst===0?0:1-ssr/sst; },
+  mape: (y,p) => M.mean(y.map((v,i)=>v===0?0:Math.abs((v-p[i])/v)))*100,
+};
+
+// ════════════════════════════════════════════════
+//  FEATURE ENGINEERING (9 features)
+// ════════════════════════════════════════════════
+const FEAT_NAMES = ["lag_1","lag_2","lag_3","lag_5","roll_mean_3","roll_mean_5","roll_std_3","trend_t","trend_t²"];
+function buildFeatures(vals, idx) {
+  const g=(i,fb)=>i>=0&&i<vals.length?vals[i]:fb;
+  const lag1=g(idx-1,vals[0]),lag2=g(idx-2,vals[0]),lag3=g(idx-3,vals[0]),lag5=g(idx-5,vals[0]);
+  const s3=vals.slice(Math.max(0,idx-3),idx+1),s5=vals.slice(Math.max(0,idx-5),idx+1);
+  return[lag1,lag2,lag3,lag5,M.mean(s3),M.mean(s5),M.std(s3),idx,idx*idx/10000];
+}
+
+// ════════════════════════════════════════════════
+//  GAUSSIAN ELIMINATION (OLS solver)
+// ════════════════════════════════════════════════
+function solveGE(A,b){
+  const n=A.length;const M2=A.map((r,i)=>[...r,b[i]]);
+  for(let c=0;c<n;c++){
+    let mx=c;for(let r=c+1;r<n;r++)if(Math.abs(M2[r][c])>Math.abs(M2[mx][c]))mx=r;
+    [M2[c],M2[mx]]=[M2[mx],M2[c]];
+    if(Math.abs(M2[c][c])<1e-12){M2[c][c]=1e-9;}
+    for(let r=c+1;r<n;r++){const f=M2[r][c]/M2[c][c];for(let k=c;k<=n;k++)M2[r][k]-=f*M2[c][k];}
+  }
+  const x=Array(n).fill(0);
+  for(let i=n-1;i>=0;i--){x[i]=M2[i][n]/M2[i][i];for(let k=i-1;k>=0;k--)M2[k][n]-=M2[k][i]*x[i];}
+  return x;
+}
+
+// ════════════════════════════════════════════════
+//  LINEAR REGRESSION (OLS)
+// ════════════════════════════════════════════════
+function linReg(X,y){
+  const n=X.length,d=X[0].length,Xb=X.map(r=>[1,...r]),db=d+1;
+  const XtX=Array.from({length:db},()=>Array(db).fill(0)),Xty=Array(db).fill(0);
+  for(let i=0;i<n;i++){for(let j=0;j<db;j++){Xty[j]+=Xb[i][j]*y[i];for(let k=0;k<db;k++)XtX[j][k]+=Xb[i][j]*Xb[i][k];}}
+  const w=solveGE(XtX,Xty);
+  return{name:"Linear Regression",predict:Xt=>Xt.map(r=>M.dot([1,...r],w)),weights:w};
+}
+
+// ════════════════════════════════════════════════
+//  RIDGE REGRESSION
+// ════════════════════════════════════════════════
+function ridgeReg(X,y,alpha=0.3){
+  const n=X.length,d=X[0].length,Xb=X.map(r=>[1,...r]),db=d+1;
+  const XtX=Array.from({length:db},()=>Array(db).fill(0)),Xty=Array(db).fill(0);
+  for(let i=0;i<n;i++){for(let j=0;j<db;j++){Xty[j]+=Xb[i][j]*y[i];for(let k=0;k<db;k++)XtX[j][k]+=Xb[i][j]*Xb[i][k];}}
+  for(let j=1;j<db;j++)XtX[j][j]+=alpha;
+  const w=solveGE(XtX,Xty);
+  return{name:"Ridge Regression",predict:Xt=>Xt.map(r=>M.dot([1,...r],w))};
+}
+
+// ════════════════════════════════════════════════
+//  DECISION TREE + RANDOM FOREST
+// ════════════════════════════════════════════════
+function buildTree(X,y,depth=0,maxD=4,minS=3){
+  if(depth>=maxD||y.length<=minS)return{leaf:true,val:M.mean(y)};
+  let bG=-Infinity,bF=-1,bT=0,bL=null,bR=null;
+  const n=X.length,d=X[0].length,pV=M.std(y)**2*n;
+  for(let f=0;f<d;f++){
+    const vals=[...new Set(X.map(r=>r[f]))].sort((a,b)=>a-b);
+    for(let ti=0;ti<vals.length-1;ti++){
+      const t=(vals[ti]+vals[ti+1])/2,Li=[],Ri=[],Ly=[],Ry=[];
+      for(let i=0;i<n;i++){if(X[i][f]<=t){Li.push(X[i]);Ly.push(y[i]);}else{Ri.push(X[i]);Ry.push(y[i]);}}
+      if(Ly.length<1||Ry.length<1)continue;
+      const g=pV-(M.std(Ly.length>1?Ly:[Ly[0],Ly[0]])**2*Ly.length+M.std(Ry.length>1?Ry:[Ry[0],Ry[0]])**2*Ry.length);
+      if(g>bG){bG=g;bF=f;bT=t;bL=[Li,Ly];bR=[Ri,Ry];}
+    }
+  }
+  if(bF<0)return{leaf:true,val:M.mean(y)};
+  return{leaf:false,feat:bF,thresh:bT,left:buildTree(bL[0],bL[1],depth+1,maxD,minS),right:buildTree(bR[0],bR[1],depth+1,maxD,minS)};
+}
+function treePredict(node,x){
+  if(node.leaf)return node.val;
+  return x[node.feat]<=node.thresh?treePredict(node.left,x):treePredict(node.right,x);
+}
+function seededRand(seed){let s=seed;return()=>{s=(s*1664525+1013904223)&0xffffffff;return(s>>>0)/0xffffffff;};}
+function randomForest(X,y,nT=60,maxD=4){
+  const n=X.length,trees=[];
+  const rng=seededRand(42); // fixed seed → stable feature importance across runs
+  for(let t=0;t<nT;t++){
+    const idx=Array.from({length:n},()=>Math.floor(rng()*n));
+    trees.push(buildTree(idx.map(i=>X[i]),idx.map(i=>y[i]),0,maxD,2));
+  }
+  return{name:"Random Forest",predict:Xt=>Xt.map(r=>M.mean(trees.map(t=>treePredict(t,r)))),trees};
+}
+function computeFI(trees,X,y){
+  const d=X[0].length;
+  const base=M.rmse(y,X.map(r=>M.mean(trees.map(t=>treePredict(t,r)))));
+  return Array.from({length:d},(_,f)=>{
+    const sh=X.map(r=>[...r]);
+    const fiRng=seededRand(7+f*31); const col=sh.map(r=>r[f]).sort(()=>fiRng()-0.5);
+    sh.forEach((r,i)=>r[f]=col[i]);
+    return Math.max(0,M.rmse(y,sh.map(r=>M.mean(trees.map(t=>treePredict(t,r)))))-base);
+  });
+}
+
+// ════════════════════════════════════════════════
+//  GRADIENT BOOSTING
+// ════════════════════════════════════════════════
+function gradBoost(X,y,nR=100,lr=0.1,maxD=3){
+  const n=X.length,base=M.mean(y);
+  let pred=Array(n).fill(base);const trees=[];
+  for(let r=0;r<nR;r++){
+    const res=y.map((v,i)=>v-pred[i]);
+    const t=buildTree(X,res,0,maxD,2);trees.push(t);
+    for(let i=0;i<n;i++)pred[i]+=lr*treePredict(t,X[i]);
+  }
+  return{name:"Gradient Boosting",predict:Xt=>{const p=Array(Xt.length).fill(base);for(const t of trees)Xt.forEach((r,i)=>p[i]+=lr*treePredict(t,r));return p;}};
+}
+
+// ════════════════════════════════════════════════
+//  EXPONENTIAL SMOOTHING — Holt (Double)
+// ════════════════════════════════════════════════
+function holtSmooth(y,horizon){
+  let bA=0.3,bB=0.1,bE=Infinity;
+  for(let a=0.1;a<1.0;a+=0.1)for(let b=0.05;b<=0.5;b+=0.05){
+    let L=y[0],T=y[1]-y[0],err=0;
+    for(let i=1;i<y.length;i++){const Ln=a*y[i]+(1-a)*(L+T),Tn=b*(Ln-L)+(1-b)*T;err+=(y[i]-(L+T))**2;L=Ln;T=Tn;}
+    if(err<bE){bE=err;bA=a;bB=b;}
+  }
+  let L=y[0],T=y[1]-y[0];const fitted=[];
+  for(let i=0;i<y.length;i++){fitted.push(L+T);const Ln=bA*y[i]+(1-bA)*(L+T),Tn=bB*(Ln-L)+(1-bB)*T;L=Ln;T=Tn;}
+  const fc=Array.from({length:horizon},(_,h)=>L+(h+1)*T);
+  return{name:"Exp. Smoothing (Holt)",fitted,forecast:fc,alpha:bA,beta:bB};
+}
+
+// ════════════════════════════════════════════════
+//  ARIMA(1,1,1) — Pure JavaScript
+// ════════════════════════════════════════════════
+function arimaFit(y,horizon,p=1,d=1,q=1){
+  let series=[...y];
+  const diffs=[];
+  for(let i=0;i<d;i++){const nd=[];for(let j=1;j<series.length;j++)nd.push(series[j]-series[j-1]);diffs.push(series[0]);series=nd;}
+  const n=series.length;
+  const Xar=[],yar=[];
+  for(let i=Math.max(p,q);i<n;i++){const row=[];for(let j=1;j<=p;j++)row.push(series[i-j]);Xar.push(row);yar.push(series[i]);}
+  let arCoef=[0.5];
+  try{
+    if(Xar.length>p){
+      const XtX=Array(p*p).fill(0),Xty=Array(p).fill(0);
+      Xar.forEach((row,ri)=>{for(let j=0;j<p;j++){Xty[j]+=row[j]*yar[ri];for(let k=0;k<p;k++)XtX[j*p+k]+=row[j]*row[k];}});
+      const mat=Array.from({length:p},(_,i)=>Array.from({length:p},(_,j)=>XtX[i*p+j]));
+      arCoef=solveGE(mat,Xty);
+    }
+  }catch(e){arCoef=[0.5];}
+  const fitted_d=series.map((_,i)=>{if(i<p)return series[i];let v=0;for(let j=0;j<p;j++)v+=arCoef[j]*series[i-1-j];return isNaN(v)?series[i]:v;});
+  const resid=series.map((v,i)=>v-fitted_d[i]);
+  const maSmooth=resid.map((_,i)=>i>=q?M.mean(resid.slice(i-q,i)):0);
+  let lastVals=series.slice(-p),lastRes=resid.slice(-q),fc_d=[];
+  for(let h=0;h<horizon;h++){
+    let v=0;for(let j=0;j<Math.min(p,lastVals.length);j++)v+=arCoef[j]*lastVals[lastVals.length-1-j];
+    v+=lastRes.length>0?0.08*lastRes[lastRes.length-1]:0;
+    fc_d.push(v);lastVals.push(v);lastRes.push(0);
+  }
+  function undiff(fcD,lastOrig){let cur=lastOrig;return fcD.map(df=>{cur+=df;return cur;});}
+  const forecast=undiff(fc_d,y[y.length-1]);
+  let base=y[0];const fitted_o=[y[0]];
+  for(let i=0;i<fitted_d.length-1;i++){base+=fitted_d[i];fitted_o.push(base);}
+  const ol=Math.min(y.length,fitted_o.length);
+  const res_o=Array.from({length:ol},(_,i)=>y[i]-fitted_o[i]);
+  return{name:"ARIMA",forecast,fitted:fitted_o,residuals:res_o,rmse:M.rmse(y.slice(0,ol),fitted_o),mae:M.mae(y.slice(0,ol),fitted_o),arCoef,p,d,q};
+}
+
+// ════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════
+let state={ds:"gdp",horizon:6,results:null,charts:{}};
+
+// ════════════════════════════════════════════════
+//  MAIN PIPELINE
+// ════════════════════════════════════════════════
+function runPipeline(key){
+  const ds=DATASETS[key];
+  const raw=ds.data,values=raw.map(r=>r.v),dates=raw.map(r=>r.d),n=values.length;
+  setStatus("loading","Step 1/5 — Normalizing & engineering features…");
+
+  setTimeout(()=>{
+    const mu=M.mean(values),sigma=M.std(values);
+    const norm=v=>(v-mu)/sigma,denorm=v=>v*sigma+mu;
+    const yN=values.map(norm);
+    const X=[],y=[];
+    for(let i=5;i<n;i++){X.push(buildFeatures(yN,i));y.push(yN[i]);}
+    const xDates=dates.slice(5);
+    const si=Math.floor(X.length*0.8);
+    const Xtr=X.slice(0,si),ytr=y.slice(0,si),Xte=X.slice(si),yte=y.slice(si);
+    const testDates=xDates.slice(si);
+    setStatus("loading","Step 2/5 — Training 4 ML models…");
+
+    setTimeout(()=>{
+      const mlModels=[linReg(Xtr,ytr),ridgeReg(Xtr,ytr,0.3),randomForest(Xtr,ytr,60,4),gradBoost(Xtr,ytr,100,0.1,3)];
+      const mlResults=mlModels.map(m=>{
+        const pred_n=m.predict(Xte),pred=pred_n.map(denorm),trueV=yte.map(denorm);
+        return{name:m.name,isTS:false,R2:+M.r2(trueV,pred).toFixed(4),RMSE:+M.rmse(trueV,pred).toFixed(4),MAE:+M.mae(trueV,pred).toFixed(4),MAPE:+M.mape(trueV,pred).toFixed(2),pred,true:trueV,model:m};
+      });
+      setStatus("loading","Step 3/5 — Fitting ARIMA(1,1,1)…");
+
+      setTimeout(()=>{
+        const arima=arimaFit(values,state.horizon,1,1,1);
+        const es=holtSmooth(values,state.horizon);
+        const ts80=Math.floor(values.length*0.8);
+        const esTest=es.fitted.slice(ts80),esTrue=values.slice(ts80),em=Math.min(esTest.length,esTrue.length);
+        const esResult={name:"Exp. Smoothing (Holt)",isTS:true,R2:em>1?+M.r2(esTrue.slice(0,em),esTest.slice(0,em)).toFixed(4):0,RMSE:em>1?+M.rmse(esTrue.slice(0,em),esTest.slice(0,em)).toFixed(4):0,MAE:em>1?+M.mae(esTrue.slice(0,em),esTest.slice(0,em)).toFixed(4):0,MAPE:em>1?+M.mape(esTrue.slice(0,em),esTest.slice(0,em)).toFixed(2):0,pred:esTest.slice(0,em),true:esTrue.slice(0,em)};
+        const arFit=arima.fitted.slice(ts80),arTrue=values.slice(ts80),am=Math.min(arFit.length,arTrue.length);
+        const arimaResult={name:"ARIMA(1,1,1)",isTS:true,isARIMA:true,R2:am>1?+M.r2(arTrue.slice(0,am),arFit.slice(0,am)).toFixed(4):0,RMSE:am>1?+M.rmse(arTrue.slice(0,am),arFit.slice(0,am)).toFixed(4):0,MAE:am>1?+M.mae(arTrue.slice(0,am),arFit.slice(0,am)).toFixed(4):0,MAPE:am>1?+M.mape(arTrue.slice(0,am),arFit.slice(0,am)).toFixed(2):0,pred:arFit.slice(0,am),true:arTrue.slice(0,am)};
+        const allResults=[...mlResults,arimaResult,esResult];
+        const best=allResults.reduce((a,b)=>a.RMSE<b.RMSE?a:b);
+        setStatus("loading","Step 4/5 — Computing feature importance & forecast…");
+
+        setTimeout(()=>{
+          const rf=mlModels.find(m=>m.name==="Random Forest");
+          const fiRaw=rf.trees?computeFI(rf.trees,Xtr,ytr):Array(9).fill(0);
+          const fiSum=fiRaw.reduce((a,b)=>a+b,0)||1;
+          const fi=fiRaw.map(v=>v/fiSum);
+          // Bug 4 Fixed: if the overall best is a TS model, bestML is the top ML model
+          // (used for rolling forecast), and we store both for clear UI labelling.
+          const bestML=mlResults.find(m=>m.name===best.name)||mlResults.reduce((a,b)=>a.RMSE<b.RMSE?a:b);
+          const bestMLObj=mlModels.find(m=>m.name===bestML.name)||mlModels[0];
+          const forecastModelName=bestML.name; // always an ML model name for chart legend
+          let rolling=[...yN.slice(-6)];const futureFC=[];
+          for(let h=0;h<state.horizon;h++){
+            const xn=buildFeatures(rolling,rolling.length-1);
+            const pn=bestMLObj.predict([xn])[0];
+            futureFC.push(denorm(pn));rolling.push(pn);
+          }
+          // Bug 3 Fixed: always use bestML (never a TS model) for CI residuals,
+          // so the std is always computed on the same-length test arrays.
+          const ciSourceResiduals=bestML.pred.map((p,i)=>p-bestML.true[i]);
+          const testResStd=M.std(ciSourceResiduals);
+          const ciUpper=futureFC.map((v,h)=>v+testResStd*Math.sqrt(h+1)),ciLower=futureFC.map((v,h)=>v-testResStd*Math.sqrt(h+1));
+          const lastYear=parseInt(dates[dates.length-1]);
+          const futureDates=Array.from({length:state.horizon},(_,i)=>String(lastYear+i+1));
+          const residuals=best.true.map((t,i)=>t-best.pred[i]); // actual−predicted (positive = underestimate)
+          setStatus("done",`✓ Pipeline complete — ${n} real data points · 6 models · Best: ${best.name} (R²=${best.R2}, RMSE=${best.RMSE})`);
+          state.results={ds,dates,values,n,xDates,testDates,allResults,best,fi,futureFC,futureDates,ciUpper,ciLower,esFC:es.forecast,arimaFC:arima.forecast,arima,es,residuals,mu,sigma,trainN:si+5,testN:X.length-si,forecastModelName};
+          renderKPIs();renderCharts();
+        },50);
+      },50);
+    },50);
+  },40);
+}
+
+// ════════════════════════════════════════════════
+//  KPIs
+// ════════════════════════════════════════════════
+function renderKPIs(){
+  const{ds,n,allResults,best,futureDates,trainN,testN}=state.results;
+  const r2col=best.R2>=0.7?"kpi-green":best.R2>=0.4?"kpi-amber":"kpi-red";
+  const r2lbl=best.R2>=0.7?"Good fit":best.R2>=0.4?"Moderate":"Noisy";
+  document.getElementById("kpi-grid").innerHTML=`
+    <div class="kpi-card"><div class="kpi-label">Data Points</div><div class="kpi-value">${n}</div><div class="kpi-sub">Real historical records</div></div>
+    <div class="kpi-card"><div class="kpi-label">Train / Test</div><div class="kpi-value">${trainN} / ${testN}</div><div class="kpi-sub">80%/20% temporal split</div></div>
+    <div class="kpi-card"><div class="kpi-label">Models Trained</div><div class="kpi-value">${allResults.length}</div><div class="kpi-sub">ML + Time-Series</div></div>
+    <div class="kpi-card"><div class="kpi-label">Best Model</div><div class="kpi-value" style="font-size:12px;padding-top:5px">${best.name}</div><div class="kpi-sub">Lowest RMSE on test</div></div>
+    <div class="kpi-card"><div class="kpi-label">Best RMSE</div><div class="kpi-value">${best.RMSE}</div><div class="kpi-sub">${ds.unit}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Best R²</div><div class="kpi-value ${r2col}">${best.R2}</div><div class="kpi-sub">${r2lbl}</div></div>
+    <div class="kpi-card"><div class="kpi-label">Best MAPE</div><div class="kpi-value kpi-teal">${best.MAPE}%</div><div class="kpi-sub">Mean Abs Pct Error</div></div>
+  `;
+  document.getElementById("src-name").textContent=ds.source;
+  document.getElementById("src-freq").textContent=ds.freq;
+  document.getElementById("src-range").textContent=`${state.results.dates[0]} – ${state.results.dates.at(-1)}`;
+  document.getElementById("src-pts").textContent=`Forecasting: ${futureDates[0]} → ${futureDates.at(-1)} (${futureDates.length} future periods)`;
+}
+
+// ════════════════════════════════════════════════
+//  CHART HELPERS
+// ════════════════════════════════════════════════
+function dc(id){if(state.charts[id]){state.charts[id].destroy();delete state.charts[id];}}
+const C={accent:"#4f8ef7",green:"#3ecf8e",red:"#f25f5c",amber:"#f5a623",purple:"#9b72f7",teal:"#38bdf8",muted:"#3a4a62"};
+const gridC={color:"rgba(31,42,58,0.7)"};
+const tF={family:"'Space Mono'",size:9,color:"#5a6a82"};
+const lF={family:"'Space Mono'",size:9,color:"#e8edf5",boxWidth:10};
+function baseOpts(ylabel=""){
+  return{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{labels:lF},tooltip:{backgroundColor:"rgba(17,22,32,0.95)",titleFont:{family:"'Space Mono'",size:10},bodyFont:{family:"'Space Mono'",size:10},borderColor:"rgba(79,142,247,0.3)",borderWidth:1}},
+    scales:{x:{ticks:{...tF,maxTicksLimit:10},grid:gridC},y:{title:{display:!!ylabel,text:ylabel,font:{family:"'Space Mono'",size:9},color:"#5a6a82"},ticks:tF,grid:gridC}}};
+}
+
+// ════════════════════════════════════════════════
+//  RENDER ALL CHARTS
+// ════════════════════════════════════════════════
+function renderCharts(){
+  const{ds,dates,values,n,xDates,testDates,allResults,best,fi,futureFC,futureDates,ciUpper,ciLower,esFC,arimaFC,arima,es,residuals,forecastModelName,trainN}=state.results;
+  // Bug 5 Fixed: use trainN from state (si+5) so chart split matches KPI display exactly
+
+  // 1) Historical
+  dc("historicalChart");
+  state.charts["historicalChart"]=new Chart(document.getElementById("historicalChart").getContext("2d"),{
+    type:"line",
+    data:{labels:dates,datasets:[
+      {label:"Training Data",data:[...values.slice(0,trainN),...Array(n-trainN).fill(null)],borderColor:C.accent,backgroundColor:"rgba(79,142,247,0.08)",borderWidth:2,pointRadius:2,fill:true,tension:0.3},
+      {label:"Test Data",data:[...Array(trainN).fill(null),...values.slice(trainN)],borderColor:C.red,backgroundColor:"rgba(242,95,92,0.07)",borderWidth:2,pointRadius:3,fill:true,tension:0.3},
+      {label:`${best.name} (Test)`,data:[...Array(trainN).fill(null),...best.pred],borderColor:C.green,borderDash:[6,3],borderWidth:2,pointRadius:0,fill:false,tension:0.3},
+    ]},options:{...baseOpts(ds.unit)}
+  });
+
+  // 2) Forecast
+  dc("forecastChart");
+  const hLast=values.slice(-12),hDateL=dates.slice(-12);
+  state.charts["forecastChart"]=new Chart(document.getElementById("forecastChart").getContext("2d"),{
+    type:"line",
+    data:{labels:[...hDateL,...futureDates],datasets:[
+      {label:"Historical (recent)",data:[...hLast,...Array(futureDates.length).fill(null)],borderColor:C.accent,borderWidth:2,pointRadius:2,tension:0.3},
+      {label:`${forecastModelName} FC`,data:[...Array(hLast.length-1).fill(null),hLast.at(-1),...futureFC],borderColor:C.red,borderDash:[7,3],borderWidth:2.5,pointRadius:4,fill:false,tension:0.2,pointBackgroundColor:C.red},
+      {label:"CI Upper",data:[...Array(hLast.length).fill(null),...ciUpper],borderColor:"rgba(242,95,92,0.15)",borderWidth:0,pointRadius:0,fill:'+1',backgroundColor:"rgba(242,95,92,0.09)",tension:0.2},
+      {label:"CI Lower",data:[...Array(hLast.length).fill(null),...ciLower],borderColor:"rgba(242,95,92,0.15)",borderWidth:0,pointRadius:0,fill:false,tension:0.2},
+      {label:"ARIMA",data:[...Array(hLast.length-1).fill(null),arima.fitted.at(-1)??hLast.at(-1),...arimaFC.slice(0,state.horizon)],borderColor:C.amber,borderDash:[4,4],borderWidth:1.5,pointRadius:3,fill:false,tension:0.2},
+      {label:"Exp. Smoothing",data:[...Array(hLast.length-1).fill(null),hLast.at(-1),...esFC.slice(0,state.horizon)],borderColor:C.purple,borderDash:[2,4],borderWidth:1.5,pointRadius:0,fill:false,tension:0.2},
+    ]},options:{...baseOpts(ds.unit)}
+  });
+
+  // 3) ARIMA
+  dc("arimaChart");
+  const aH=values.slice(-14),aD=dates.slice(-14);
+  state.charts["arimaChart"]=new Chart(document.getElementById("arimaChart").getContext("2d"),{
+    type:"line",
+    data:{labels:[...aD,...futureDates],datasets:[
+      {label:"Historical",data:[...aH,...Array(futureDates.length).fill(null)],borderColor:C.accent,borderWidth:2,pointRadius:2,tension:0.3},
+      {label:"ARIMA(1,1,1)",data:[...Array(aH.length-1).fill(null),arima.fitted.at(-1)??aH.at(-1),...arimaFC.slice(0,state.horizon)],borderColor:C.amber,borderDash:[6,3],borderWidth:2.5,pointRadius:4,fill:false,tension:0.2,pointBackgroundColor:C.amber},
+    ]},options:{...baseOpts(ds.unit)}
+  });
+  document.getElementById("arima-info").innerHTML=`<div class="arima-chip">p=${arima.p},d=${arima.d},q=${arima.q}</div><div class="arima-chip">RMSE: ${arima.rmse.toFixed(3)}</div><div class="arima-chip">MAE: ${arima.mae.toFixed(3)}</div>`;
+
+  // 4) Pred vs Actual
+  dc("predActualChart");
+  state.charts["predActualChart"]=new Chart(document.getElementById("predActualChart").getContext("2d"),{
+    type:"line",
+    data:{labels:testDates,datasets:[
+      {label:"Actual",data:best.true,borderColor:C.accent,borderWidth:2,pointRadius:3,tension:0.3},
+      {label:"Predicted",data:best.pred,borderColor:C.red,borderDash:[5,3],borderWidth:2,pointRadius:3,tension:0.3},
+    ]},options:{...baseOpts(ds.unit)}
+  });
+  const resStd=M.std(residuals),resMean=M.mean(residuals);
+  const meanErrColor=resMean>0?"var(--accent)":resMean<0?"var(--red)":"var(--green)";
+  const meanErrNote=resMean>0?"(underest.)":resMean<0?"(overest.)":"(unbiased)";
+  document.getElementById("residual-stats").innerHTML=`
+    <div class="stat-box"><div class="stat-box-label">Mean Error <span style="font-size:7px;color:var(--dim)">(actual−pred)</span></div><div class="stat-box-val" style="color:${meanErrColor}">${resMean.toFixed(3)}</div><div style="font-family:var(--mono);font-size:8px;color:var(--dim);margin-top:2px">${meanErrNote}</div></div>
+    <div class="stat-box"><div class="stat-box-label">Std Dev</div><div class="stat-box-val">${resStd.toFixed(3)}</div><div style="font-family:var(--mono);font-size:8px;color:var(--dim);margin-top:2px">error spread</div></div>
+    <div class="stat-box"><div class="stat-box-label">Max Abs Err</div><div class="stat-box-val">${Math.max(...residuals.map(Math.abs)).toFixed(3)}</div><div style="font-family:var(--mono);font-size:8px;color:var(--dim);margin-top:2px">worst prediction</div></div>
+    <div class="stat-box"><div class="stat-box-label">R²</div><div class="stat-box-val ${best.R2>=0.7?'kpi-green':best.R2>=0.4?'kpi-amber':'kpi-red'}">${best.R2}</div><div style="font-family:var(--mono);font-size:8px;color:var(--dim);margin-top:2px">${best.R2>=0.7?"good fit":best.R2>=0.4?"moderate":"weak"}</div></div>
+  `;
+
+  // 5) Residuals
+  dc("residualChart");
+  state.charts["residualChart"]=new Chart(document.getElementById("residualChart").getContext("2d"),{
+    type:"bar",
+    data:{labels:testDates,datasets:[
+      {label:"Residuals",data:residuals,backgroundColor:residuals.map(r=>r>=0?"rgba(79,142,247,0.65)":"rgba(242,95,92,0.65)"),borderWidth:0,borderRadius:2},
+      {label:"Zero Line",data:Array(residuals.length).fill(0),borderColor:"rgba(90,106,130,0.5)",borderWidth:1,type:"line",pointRadius:0,fill:false},
+    ]},options:{...baseOpts("Actual − Predicted ("+ds.unit+")")}
+  });
+
+  // 6) RMSE
+  dc("rmseChart");
+  const rmseValues = allResults.map(m => parseFloat(m.RMSE));
+  const rmseMax = Math.max(...rmseValues);
+  const rmseMin = Math.min(...rmseValues);
+  state.charts["rmseChart"]=new Chart(document.getElementById("rmseChart").getContext("2d"),{
+    type:"bar",
+    data:{
+      labels: allResults.map(m => m.name),
+      datasets:[{
+        label:"RMSE",
+        data: rmseValues,
+        backgroundColor: allResults.map(m => m.name===best.name ? "rgba(79,142,247,0.9)" : "rgba(58,74,98,0.75)"),
+        borderColor: allResults.map(m => m.name===best.name ? "rgba(79,142,247,1)" : "rgba(80,100,130,0.8)"),
+        borderWidth:1,
+        borderRadius:3
+      }]
+    },
+    options:{
+      ...baseOpts("RMSE"),
+      indexAxis:"y",
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label: ctx => `RMSE = ${ctx.parsed.x.toFixed(4)}`}}
+      },
+      scales:{
+        x:{
+          min: 0,
+          max: rmseMax * 1.25,
+          ticks:{...tF, callback: v => v.toFixed(3)},
+          grid: gridC
+        },
+        y:{
+          ticks:{...tF},
+          grid: gridC,
+          afterFit(scale){ scale.width = 130; }
+        }
+      },
+      animation:{
+        onComplete(ctx){
+          const chart = ctx.chart;
+          const {ctx: c, data, chartArea} = chart;
+          c.save();
+          c.font = "bold 9px 'Space Mono'";
+          c.fillStyle = "#e8edf5";
+          c.textBaseline = "middle";
+          data.datasets[0].data.forEach((val, i) => {
+            const meta = chart.getDatasetMeta(0);
+            const bar = meta.data[i];
+            if(!bar) return;
+            const x = bar.x + 6;
+            const y = bar.y;
+            c.fillText(val.toFixed(4), x, y);
+          });
+          c.restore();
+        }
+      }
+    }
+  });
+
+  // 7) R²
+  dc("r2Chart");
+  const r2Values = allResults.map(m => parseFloat(m.R2));
+  const r2Min = Math.min(...r2Values);
+  const r2Max = Math.max(...r2Values);
+  const r2AxisMin = r2Min < 0 ? Math.floor(r2Min * 10) / 10 - 0.1 : -0.1;
+  state.charts["r2Chart"]=new Chart(document.getElementById("r2Chart").getContext("2d"),{
+    type:"bar",
+    data:{labels:allResults.map(m=>m.name),datasets:[{
+      label:"R²",
+      data:r2Values,
+      backgroundColor:allResults.map(m=>m.R2>=0.7?"rgba(62,207,142,0.85)":m.R2>=0.4?"rgba(245,166,35,0.85)":m.R2>=0?"rgba(242,95,92,0.75)":"rgba(155,114,247,0.75)"),
+      borderColor:allResults.map(m=>m.R2>=0.7?"rgba(62,207,142,1)":m.R2>=0.4?"rgba(245,166,35,1)":m.R2>=0?"rgba(242,95,92,1)":"rgba(155,114,247,1)"),
+      borderWidth:1,borderRadius:3
+    }]},
+    options:{
+      ...baseOpts("R²"),
+      indexAxis:"y",
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{label:ctx=>`R² = ${ctx.parsed.x.toFixed(4)}`}}
+      },
+      scales:{
+        x:{
+          min: r2AxisMin,
+          max: Math.min(1, r2Max + 0.05),
+          ticks:{...tF, callback: v => v.toFixed(2)},
+          grid:{color: ctx => ctx.tick.value === 0 ? "rgba(150,160,180,0.6)" : "rgba(31,42,58,0.7)"},
+        },
+      y:{ticks:{...tF},grid:gridC}
+      },
+      animation:{
+        onComplete(ctx){
+          const chart = ctx.chart;
+          const {ctx: c, data} = chart;
+          c.save();
+          c.font = "bold 9px 'Space Mono'";
+          c.textBaseline = "middle";
+          data.datasets[0].data.forEach((val, i) => {
+            const meta = chart.getDatasetMeta(0);
+            const bar = meta.data[i];
+            if(!bar) return;
+            const isNeg = val < 0;
+            c.fillStyle = val >= 0.7 ? "#3ecf8e" : val >= 0.4 ? "#f5a623" : val >= 0 ? "#f25f5c" : "#9b72f7";
+            const x = isNeg ? bar.x - 6 : bar.x + 6;
+            c.textAlign = isNeg ? "right" : "left";
+            c.fillText(val.toFixed(4), x, bar.y);
+          });
+          c.restore();
+        }
+      }
+    }
+  });
+
+  // 8) Error distribution histogram
+  // FIX 1: residuals = actual − predicted (standard convention: positive = model underestimated)
+  const histResiduals = best.true.map((t,i) => t - best.pred[i]);
+  dc("errorDistChart");
+  // Fewer bins when test set is small — avoid near-empty bins
+  const bins = Math.min(12, Math.max(5, Math.floor(histResiduals.length / 2)));
+  const rMin=Math.min(...histResiduals),rMax=Math.max(...histResiduals),bw=(rMax-rMin)/bins||1;
+  // FIX 2: labels show bin midpoint with auto-scaled decimals based on error magnitude
+  const errRange = rMax - rMin;
+  const labelDecimals = errRange < 0.01 ? 4 : errRange < 0.1 ? 3 : errRange < 1 ? 2 : errRange < 10 ? 2 : 1;
+  const histLabels=Array.from({length:bins},(_,i)=>((rMin+(i+0.5)*bw)).toFixed(labelDecimals));
+  const histData=Array(bins).fill(0);
+  histResiduals.forEach(r=>{const bi=Math.min(bins-1,Math.floor((r-rMin)/bw));histData[bi]++;});
+  const histMax=Math.max(...histData);
+  state.charts["errorDistChart"]=new Chart(document.getElementById("errorDistChart").getContext("2d"),{
+    type:"bar",
+    data:{labels:histLabels,datasets:[{
+      label:"Frequency",
+      data:histData,
+      backgroundColor:histLabels.map(v=>{
+        const mid=parseFloat(v);
+        return mid>=0?"rgba(62,207,142,0.7)":"rgba(242,95,92,0.7)";
+      }),
+      borderColor:histLabels.map(v=>{
+        const mid=parseFloat(v);
+        return mid>=0?"rgba(62,207,142,1)":"rgba(242,95,92,1)";
+      }),
+      borderWidth:1,borderRadius:2
+    }]},
+    options:{
+      ...baseOpts("Count (# predictions)"),
+      plugins:{
+        legend:{display:false},
+        // FIX 3: tooltip now explains what the error value means
+        tooltip:{callbacks:{
+          title:items=>`Error midpoint: ${items[0].label} ${ds.unit}`,
+          label:ctx=>`${ctx.parsed.y} predictions (${(ctx.parsed.y/histResiduals.length*100).toFixed(1)}%)`,
+          afterLabel:ctx=>{
+            const mid=parseFloat(histLabels[ctx.dataIndex]);
+            return mid>0?'→ Model underestimated':mid<0?'→ Model overestimated':'→ Near-perfect predictions';
+          }
+        },backgroundColor:"rgba(17,22,32,0.95)",titleFont:{family:"'Space Mono'",size:10},bodyFont:{family:"'Space Mono'",size:10},borderColor:"rgba(155,114,247,0.3)",borderWidth:1}
+      },
+      scales:{
+        // FIX 3: X-axis now has a meaningful title with unit
+        x:{
+          title:{display:true,text:`Prediction Error (Actual − Predicted) in ${ds.unit}`,font:{family:"'Space Mono'",size:9},color:"#5a6a82"},
+          ticks:{...tF,maxTicksLimit:8, callback:v=>parseFloat(v).toFixed(labelDecimals)},
+          grid:gridC
+        },
+        y:{
+          min:0,
+          max: histMax * 1.35,
+          ticks:{...tF, stepSize:1, callback:v=>Number.isInteger(v)?v:''},
+          grid:gridC
+        }
+      },
+      animation:{
+        onComplete(ctx){
+          const chart=ctx.chart;
+          const {ctx:c,data}=chart;
+          c.save();
+          c.font="bold 10px 'Space Mono'";
+          c.textAlign="center";
+          data.datasets[0].data.forEach((val,i)=>{
+            const meta=chart.getDatasetMeta(0);
+            const bar=meta.data[i];
+            if(!bar)return;
+            if(val===0){
+              // Visible "0" with a solid coloured base marker
+              c.fillStyle="#c0ccdf";
+              c.font="bold 12px 'Space Mono'";
+              c.textBaseline="bottom";
+              c.fillText("0", bar.x, bar.base - 6);
+              // Draw a short colored tick at the baseline so the column is findable
+              c.strokeStyle="rgba(138,154,184,0.6)";
+              c.lineWidth=2;
+              c.setLineDash([4,3]);
+              const hw=bar.width/2;
+              c.beginPath();
+              c.moveTo(bar.x-hw+2, bar.base);
+              c.lineTo(bar.x+hw-2, bar.base);
+              c.stroke();
+              c.setLineDash([]);
+              c.lineWidth=1;
+            } else {
+              c.fillStyle="#e8edf5";
+              c.textBaseline="bottom";
+              c.fillText(val, bar.x, bar.y - 4);
+            }
+          });
+          c.restore();
+        }
+      }
+    }
+  });
+
+  // 9) Model table
+  document.getElementById("model-tbody").innerHTML=allResults.sort((a,b)=>a.RMSE-b.RMSE).map((m,rank)=>`
+    <tr class="${m.name===best.name?"best-row":""}">
+      <td style="color:var(--muted)">${rank+1}</td>
+      <td>${m.name}${m.name===best.name?' <span class="badge badge-best">★ best</span>':""}</td>
+      <td style="color:${m.R2>=0.7?"var(--green)":m.R2>=0.4?"var(--amber)":"var(--red)"}">${m.R2}</td>
+      <td>${m.RMSE}</td><td>${m.MAE}</td><td>${m.MAPE}%</td>
+      <td>${m.isARIMA?'<span class="badge badge-arima">ARIMA</span>':m.isTS?'<span class="badge badge-ts">Time-Series</span>':'<span class="badge badge-ml">ML</span>'}</td>
+    </tr>`).join("");
+
+  // 10) Feature importance
+  const pairs=FEAT_NAMES.map((name,i)=>({name,val:fi[i]||0})).sort((a,b)=>b.val-a.val);
+  const maxFI=pairs[0].val||1;
+  const totalFI=pairs.reduce((s,p)=>s+p.val,0)||1;
+  document.getElementById("fi-container").innerHTML=pairs.map(p=>`
+    <div class="fi-row">
+      <div class="fi-label" title="${p.name}">${p.name}</div>
+      <div class="fi-bar-wrap">
+        <div class="fi-bar" style="width:${Math.max(2,(p.val/maxFI*100)).toFixed(1)}%;opacity:${p.val<0.001?0.35:1}"></div>
+      </div>
+      <div class="fi-pct" style="color:${p.val/totalFI>0.2?'var(--accent)':p.val/totalFI>0.1?'var(--amber)':'var(--muted)'}">
+        ${(p.val/totalFI*100).toFixed(1)}%
+      </div>
+    </div>
+    <div style="font-family:var(--mono);font-size:8px;color:var(--dim);padding:0 0 5px 130px;letter-spacing:.5px">
+      raw score: ${p.val.toFixed(5)} &nbsp;·&nbsp; rank importance: ${p.val/maxFI>0.5?'High':p.val/maxFI>0.2?'Medium':'Low'}
+    </div>`).join("");
+
+  // 11) Rolling stats
+  renderRollingChart(dates,values);
+  // 12) ACF
+  renderACF(values);
+  // 13) Decomposition
+  renderDecomposition(dates,values);
+  // 14) Forecast table
+  renderForecastTable();
+
+  // Reset done
+  setStatus("done","Pipeline complete — all models trained & charts rendered.");
+
+  // Bug 2 Fixed: call secondary render functions directly (no setTimeout monkey-patch)
+  renderStats();
+  renderConfMeters();
+  renderScatterChart();
+  renderMapeChart();
+}
+
+// ════════════════════════════════════════════════
+//  ROLLING STATS
+// ════════════════════════════════════════════════
+function renderRollingChart(dates,values){
+  const w=10;
+  const rollMean=values.map((_,i)=>i<w-1?null:M.mean(values.slice(i-w+1,i+1)));
+  const rollStd=values.map((_,i)=>i<w-1?null:M.std(values.slice(i-w+1,i+1)));
+  const upper=values.map((_,i)=>rollMean[i]!==null?rollMean[i]+rollStd[i]:null);
+  const lower=values.map((_,i)=>rollMean[i]!==null?rollMean[i]-rollStd[i]:null);
+  dc("rollingChart");
+  state.charts["rollingChart"]=new Chart(document.getElementById("rollingChart").getContext("2d"),{
+    type:"line",
+    data:{labels:dates,datasets:[
+      {label:"Original",data:values,borderColor:"rgba(79,142,247,0.35)",borderWidth:1,pointRadius:0,tension:0.3},
+      {label:`Rolling Mean (${w})`,data:rollMean,borderColor:C.accent,borderWidth:2.5,pointRadius:0,tension:0.3},
+      {label:"Upper Band",data:upper,borderColor:"rgba(245,166,35,0.3)",borderWidth:0,pointRadius:0,fill:'+1',backgroundColor:"rgba(245,166,35,0.07)",tension:0.3},
+      {label:"Lower Band",data:lower,borderColor:"rgba(245,166,35,0.3)",borderWidth:0,pointRadius:0,fill:false,tension:0.3},
+    ]},options:{...baseOpts(state.results.ds.unit),plugins:{legend:{labels:{...lF,filter:i=>i.text!=="Lower Band"}}}}
+  });
+}
+
+// ════════════════════════════════════════════════
+//  ACF
+// ════════════════════════════════════════════════
+function computeACF(values,maxLag=15){
+  const n=values.length,mu=M.mean(values);
+  const denom=values.reduce((s,v)=>s+(v-mu)**2,0)||1;
+  return Array.from({length:maxLag},(_,lag)=>{
+    lag++;let num=0;
+    for(let i=0;i<n-lag;i++)num+=(values[i]-mu)*(values[i+lag]-mu);
+    return num/denom;
+  });
+}
+function renderACF(values){
+  const acf=computeACF(values,15);
+  const n=values.length;
+  const cb=1.96/Math.sqrt(n); // 95% confidence bound
+  // Each side of centre = 48% of bar-wrap width
+  // conf line offset from centre = cb * 48  (as a % of bar-wrap)
+  const cbHalfPct=(cb*48).toFixed(2);
+
+  const legend=
+    `<div style="font-family:var(--mono);font-size:8px;color:var(--dim);letter-spacing:.5px;margin-bottom:8px;display:flex;gap:14px;flex-wrap:wrap">
+      <span style="color:var(--amber)">── 95% CI: ±${cb.toFixed(3)} (n=${n})</span>
+      <span style="color:var(--accent)">■ +sig</span>
+      <span style="color:var(--red)">■ −sig</span>
+      <span style="color:var(--dim)">■ not sig</span>
+    </div>`;
+
+  const rows=acf.map((r,i)=>{
+    const absPct=Math.min(48, Math.abs(r)*48).toFixed(2);
+    const sig=Math.abs(r)>cb;
+    const isPos=r>=0;
+    const barColor=sig?(isPos?"var(--accent)":"var(--red)"):"var(--dim)";
+    // positive bar: starts at centre (left:50%) grows right
+    // negative bar: starts at centre (right:50%) grows left
+    const barStyle=isPos
+      ?`left:50%;width:${absPct}%;background:${barColor}`
+      :`right:50%;width:${absPct}%;background:${barColor}`;
+    // conf lines: placed at exactly cbHalfPct% from centre on each side
+    return`<div class="acf-bar-row">
+      <div class="acf-lag" style="color:${sig?'var(--text)':'var(--muted)'}">${i+1}</div>
+      <div class="acf-bar-wrap">
+        <div style="position:absolute;height:100%;border-radius:2px;${barStyle}"></div>
+        <div class="conf-line" style="left:calc(50% + ${cbHalfPct}%)"></div>
+        <div class="conf-line" style="left:calc(50% - ${cbHalfPct}%)"></div>
+      </div>
+      <div class="acf-val" style="min-width:52px;color:${sig?'var(--text)':'var(--dim)'};font-weight:${sig?700:400}">${r>=0?'+':''}${r.toFixed(3)}</div>
+      <div style="font-family:var(--mono);font-size:8px;width:14px;flex-shrink:0;color:${isPos?'var(--accent)':'var(--red)'}">${sig?'●':''}</div>
+    </div>`;
+  }).join("");
+
+  document.getElementById("acf-container").innerHTML=legend+rows;
+}
+
+// ════════════════════════════════════════════════
+//  DECOMPOSITION
+// ════════════════════════════════════════════════
+function decompose(values,period=10){
+  const n=values.length,half=Math.floor(period/2);
+  const trend=values.map((_,i)=>i<half||i>=n-half?null:M.mean(values.slice(i-half,i+half+1)));
+  const detrended=values.map((v,i)=>trend[i]!==null?v-trend[i]:null);
+  const sA=Array(period).fill(0),sC=Array(period).fill(0);
+  detrended.forEach((v,i)=>{if(v!==null){sA[i%period]+=v;sC[i%period]++;}});
+  const seasonal=values.map((_,i)=>sC[i%period]?sA[i%period]/sC[i%period]:0);
+  const residual=values.map((v,i)=>trend[i]!==null?v-trend[i]-seasonal[i]:null);
+  return{trend,seasonal,residual};
+}
+function renderDecomposition(dates,values){
+  const{trend,seasonal,residual}=decompose(values,10);
+  const mO=(ylabel)=>({responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{...tF,maxTicksLimit:6},grid:gridC},y:{title:{display:true,text:ylabel,font:{family:"'Space Mono'",size:8},color:"#5a6a82"},ticks:{...tF,maxTicksLimit:4},grid:gridC}}});
+  dc("decompTrendChart");
+  state.charts["decompTrendChart"]=new Chart(document.getElementById("decompTrendChart").getContext("2d"),{type:"line",data:{labels:dates,datasets:[{data:trend,borderColor:C.accent,borderWidth:1.5,pointRadius:0,tension:0.3,spanGaps:false}]},options:mO("Trend")});
+  dc("decompSeasonChart");
+  state.charts["decompSeasonChart"]=new Chart(document.getElementById("decompSeasonChart").getContext("2d"),{type:"line",data:{labels:dates,datasets:[{data:seasonal,borderColor:C.green,borderWidth:1.5,pointRadius:0,tension:0.3}]},options:mO("Seasonal")});
+  dc("decompResidChart");
+  state.charts["decompResidChart"]=new Chart(document.getElementById("decompResidChart").getContext("2d"),{type:"bar",data:{labels:dates,datasets:[{data:residual,backgroundColor:residual.map(v=>v===null?null:v>=0?"rgba(79,142,247,0.5)":"rgba(242,95,92,0.5)"),borderWidth:0,spanGaps:false}]},options:mO("Residual")});
+}
+
+// ════════════════════════════════════════════════
+//  FORECAST TABLE
+// ════════════════════════════════════════════════
+function renderForecastTable(){
+  const{futureDates,futureFC,ciUpper,ciLower,esFC,arimaFC}=state.results;
+  document.getElementById("fc-tbody").innerHTML=futureDates.map((d,i)=>`
+    <tr>
+      <td style="color:var(--accent)">${d}</td>
+      <td>${futureFC[i].toFixed(3)}</td>
+      <td style="color:var(--green)">${ciUpper[i].toFixed(3)}</td>
+      <td style="color:var(--red)">${ciLower[i].toFixed(3)}</td>
+      <td style="color:var(--amber)">${(arimaFC[i]||0).toFixed(3)}</td>
+      <td style="color:var(--purple)">${(esFC[i]||0).toFixed(3)}</td>
+    </tr>`).join("");
+}
+
+// ════════════════════════════════════════════════
+//  UI HELPERS
+// ════════════════════════════════════════════════
+function setStatus(type,msg){
+  const bar=document.getElementById("status-bar"),spin=document.getElementById("status-spin"),txt=document.getElementById("status-msg");
+  bar.className=type==="done"?"done":type==="error"?"error":"";
+  spin.style.display=type==="loading"?"block":"none";
+  txt.textContent=msg;
+}
+function switchDS(key){
+  state.ds=key;state.results=null;
+  document.querySelectorAll(".ds-btn").forEach(b=>b.classList.toggle("active",b.getAttribute("onclick")===`switchDS('${key}')`));
+  setStatus("loading","Loading dataset…");runPipeline(key);
+}
+function setHorizon(h,btn){
+  state.horizon=h;
+  document.querySelectorAll(".h-btn").forEach(b=>b.classList.remove("active"));btn.classList.add("active");
+  if(state.results)runPipeline(state.ds);
+}
+
+// ════════════════════════════════════════════════
+//  CSV UPLOAD — with status feedback
+// ════════════════════════════════════════════════
+function loadUserCSV(event){
+  const file=event.target.files[0];if(!file)return;
+  const statusEl=document.getElementById("upload-status");
+  statusEl.style.display="block";
+  statusEl.style.background="rgba(79,142,247,0.08)";
+  statusEl.style.border="1px solid rgba(79,142,247,0.2)";
+  statusEl.style.color="var(--accent)";
+  statusEl.textContent=`📂 Reading "${file.name}"…`;
+
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const lines=e.target.result.split('\n').filter(l=>l.trim());
+    const data=[];
+    const startIdx=isNaN(lines[0].split(',')[0])?1:0;
+    for(let i=startIdx;i<lines.length;i++){
+      const parts=lines[i].split(',');if(parts.length<2)continue;
+      const d=parts[0].trim(),v=parseFloat(parts[1].trim());
+      if(!isNaN(v))data.push({d,v});
+    }
+    if(data.length<10){
+      statusEl.style.background="rgba(242,95,92,0.08)";
+      statusEl.style.border="1px solid rgba(242,95,92,0.25)";
+      statusEl.style.color="var(--red)";
+      statusEl.textContent=`❌ Only ${data.length} valid rows found. Need at least 10 rows in format: date,value`;
+      return;
+    }
+    DATASETS["custom"]={
+      name:`📂 ${file.name}`,
+      source:`User Upload — ${file.name}`,
+      freq:"Custom",
+      unit:"Value",
+      searchQuery:`${file.name.replace('.csv','')} data analysis trends forecast`,
+      data
+    };
+    // Mark custom (Upload CSV) as active — find the label by data-key or by lack of onclick
+    document.querySelectorAll(".ds-btn").forEach(b=>b.classList.remove("active"));
+    const uploadLabel=document.querySelector(".ds-btn[data-key='upload']");
+    if(uploadLabel)uploadLabel.classList.add("active");
+    statusEl.style.background="rgba(62,207,142,0.08)";
+    statusEl.style.border="1px solid rgba(62,207,142,0.25)";
+    statusEl.style.color="var(--green)";
+    statusEl.innerHTML=`✅ Loaded <strong>${data.length} rows</strong> from "${file.name}" — date range: ${data[0].d} → ${data[data.length-1].d}<br>Running full 6-model ML pipeline on your data…`;
+    setStatus("loading",`Processing "${file.name}" — ${data.length} rows…`);
+    runPipeline("custom");
+  };
+  reader.onerror=()=>{
+    statusEl.style.background="rgba(242,95,92,0.08)";
+    statusEl.style.border="1px solid rgba(242,95,92,0.25)";
+    statusEl.style.color="var(--red)";
+    statusEl.textContent="❌ Error reading file. Make sure it is a valid .csv file.";
+  };
+  reader.readAsText(file);
+}
+
+// ════════════════════════════════════════════════
+//  EXPORT
+// ════════════════════════════════════════════════
+function openExport(){document.getElementById("export-modal").classList.add("open")}
+function closeExport(){document.getElementById("export-modal").classList.remove("open")}
+function dlCSV(content,filename){const a=document.createElement("a");a.href="data:text/csv;charset=utf-8,"+encodeURIComponent(content);a.download=filename;a.click();}
+function dlJSON(obj,filename){const a=document.createElement("a");a.href="data:application/json;charset=utf-8,"+encodeURIComponent(JSON.stringify(obj,null,2));a.download=filename;a.click();}
+function exportCSV(){
+  if(!state.results){alert("Run pipeline first");return;}
+  const{testDates,best,futureDates,futureFC,ciUpper,ciLower}=state.results;
+  let csv="Period,Actual,Predicted,Residual\n";
+  testDates.forEach((d,i)=>csv+=`${d},${best.true[i]},${best.pred[i]},${(best.pred[i]-best.true[i]).toFixed(4)}\n`);
+  csv+="\nFuture Forecast\nPeriod,Forecast,CI_Upper,CI_Lower\n";
+  futureDates.forEach((d,i)=>csv+=`${d},${futureFC[i].toFixed(4)},${ciUpper[i].toFixed(4)},${ciLower[i].toFixed(4)}\n`);
+  dlCSV(csv,`predictions_${state.ds}.csv`);closeExport();
+}
+function exportJSON(){
+  if(!state.results){alert("Run pipeline first");return;}
+  const{ds,dates,values,allResults,best,futureFC,futureDates,ciUpper,ciLower}=state.results;
+  dlJSON({dataset:state.ds,source:ds.source,unit:ds.unit,historical:{dates,values},model_results:allResults.map(({name,R2,RMSE,MAE,MAPE,isTS,isARIMA})=>({name,R2,RMSE,MAE,MAPE,type:isARIMA?"ARIMA":isTS?"Time-Series":"ML"})),best_model:{name:best.name,R2:best.R2,RMSE:best.RMSE,MAE:best.MAE,MAPE:best.MAPE},forecast:{dates:futureDates,values:futureFC,ci_upper:ciUpper,ci_lower:ciLower}},`results_${state.ds}.json`);
+  closeExport();
+}
+function exportModelTable(){
+  if(!state.results){alert("Run pipeline first");return;}
+  let csv="Model,R2,RMSE,MAE,MAPE%,Type\n";
+  state.results.allResults.forEach(m=>csv+=`${m.name},${m.R2},${m.RMSE},${m.MAE},${m.MAPE},${m.isARIMA?"ARIMA":m.isTS?"Time-Series":"ML"}\n`);
+  dlCSV(csv,`model_comparison_${state.ds}.csv`);closeExport();
+}
+function exportForecastCSV(){
+  if(!state.results){alert("Run pipeline first");return;}
+  const{futureDates,futureFC,ciUpper,ciLower,arimaFC,esFC}=state.results;
+  let csv="Period,Best_ML,CI_Upper,CI_Lower,ARIMA,Exp_Smoothing\n";
+  futureDates.forEach((d,i)=>csv+=`${d},${futureFC[i].toFixed(4)},${ciUpper[i].toFixed(4)},${ciLower[i].toFixed(4)},${(arimaFC[i]||0).toFixed(4)},${(esFC[i]||0).toFixed(4)}\n`);
+  dlCSV(csv,`forecast_table_${state.ds}.csv`);closeExport();
+}
+
+// ════════════════════════════════════════════════
+//  BOOT
+// ════════════════════════════════════════════════
+window.addEventListener("DOMContentLoaded",()=>runPipeline("gdp"));
+
+// ════════════════════════════════════════════════
+//  THEME TOGGLE
+// ════════════════════════════════════════════════
+let isDark=true;
+function toggleTheme(){
+  isDark=!isDark;
+  document.body.classList.toggle("light",!isDark);
+  document.getElementById("theme-btn").textContent=isDark?"☀ Light":"🌙 Dark";
+  // Rebuild charts with new colors after theme change
+  if(state.results){
+    // Short delay so CSS variables settle
+    setTimeout(()=>{renderCharts();},50);
+  }
+}
+
+// ════════════════════════════════════════════════
+//  DESCRIPTIVE STATISTICS
+// ════════════════════════════════════════════════
+function computeSkewness(vals){
+  const n=vals.length,mu=M.mean(vals),s=M.std(vals);
+  if(s===0)return 0;
+  return (vals.reduce((a,v)=>a+((v-mu)/s)**3,0)/n);
+}
+function computeKurtosis(vals){
+  const n=vals.length,mu=M.mean(vals),s=M.std(vals);
+  if(s===0)return 0;
+  return (vals.reduce((a,v)=>a+((v-mu)/s)**4,0)/n)-3;
+}
+function renderStats(){
+  const{values,ds}=state.results;
+  const sorted=[...values].sort((a,b)=>a-b);
+  const n=values.length;
+  const mu=M.mean(values),std=M.std(values);
+  const median=n%2===0?(sorted[n/2-1]+sorted[n/2])/2:sorted[Math.floor(n/2)];
+  const q1=sorted[Math.floor(n*0.25)],q3=sorted[Math.floor(n*0.75)];
+  const skew=computeSkewness(values),kurt=computeKurtosis(values);
+  const cv=(std/Math.abs(mu)*100);
+  // Year-over-year change (trend)
+  const yoyChanges=values.slice(1).map((v,i)=>v-values[i]);
+  const avgChange=M.mean(yoyChanges);
+  const trendDir=avgChange>0?"↑ Upward":"↓ Downward";
+
+  const rows=[
+    ["Count",n,"Number of observations"],
+    ["Mean",mu.toFixed(4)+" "+ds.unit,`Average value`],
+    ["Median",median.toFixed(4)+" "+ds.unit,"Middle value (robust to outliers)"],
+    ["Std Dev",std.toFixed(4)+" "+ds.unit,"Spread around the mean"],
+    ["Min",sorted[0].toFixed(4)+" "+ds.unit,`Minimum (${values.indexOf(sorted[0])>=0?state.results.dates[values.indexOf(sorted[0])]:""})`],
+    ["Max",sorted[n-1].toFixed(4)+" "+ds.unit,`Maximum (${values.indexOf(sorted[n-1])>=0?state.results.dates[values.indexOf(sorted[n-1])]:""})`],
+    ["Q1 (25th pct)",q1.toFixed(4)+" "+ds.unit,"Lower quartile"],
+    ["Q3 (75th pct)",q3.toFixed(4)+" "+ds.unit,"Upper quartile"],
+    ["IQR",(q3-q1).toFixed(4)+" "+ds.unit,"Interquartile range"],
+    ["Coeff. of Variation",cv.toFixed(1)+"%","Relative variability (std/mean)"],
+    ["Skewness",skew.toFixed(3),skew>1?"Highly right-skewed":skew<-1?"Highly left-skewed":Math.abs(skew)<0.5?"Approximately symmetric":"Moderately skewed"],
+    ["Excess Kurtosis",kurt.toFixed(3),kurt>1?"Leptokurtic (heavy tails)":kurt<-1?"Platykurtic (light tails)":"Mesokurtic (normal-like)"],
+    ["Avg Period Change",avgChange.toFixed(4)+" "+ds.unit,trendDir+" trend on average"],
+  ];
+  document.getElementById("stats-tbody").innerHTML=rows.map(([s,v,i])=>`
+    <tr><td style="color:var(--muted)">${s}</td><td style="font-weight:700">${v}</td><td style="color:var(--muted);font-size:10px">${i}</td></tr>`).join("");
+}
+
+// ════════════════════════════════════════════════
+//  CONFIDENCE METERS
+// ════════════════════════════════════════════════
+function renderConfMeters(){
+  const{allResults,best}=state.results;
+  const sorted=[...allResults].sort((a,b)=>a.RMSE-b.RMSE);
+  const barColors=["var(--green)","var(--accent)","var(--amber)","var(--amber)","var(--red)","var(--red)"];
+  document.getElementById("conf-meters").innerHTML=sorted.map((m,i)=>{
+    const r2=parseFloat(m.R2);
+    const isBest=m.name===best.name;
+    // Bar: clamp 0-100 for width, but show true value in label
+    const barPct=Math.max(0,Math.min(100,Math.round(r2*100)));
+    // For negative R², show a thin red warning bar (4% width) so it's visible
+    const barWidth=r2<0?4:barPct<2?2:barPct;
+    const barColor=isBest?'var(--green)':r2<0?'var(--red)':barColors[i]||'var(--muted)';
+    const r2Label=r2<0
+      ?`<span style="color:var(--red)">${r2.toFixed(4)} ✗</span>`
+      :r2>=0.7?`<span style="color:var(--green)">${r2.toFixed(4)} ✓</span>`
+      :r2>=0.4?`<span style="color:var(--amber)">${r2.toFixed(4)}</span>`
+      :`<span style="color:var(--muted)">${r2.toFixed(4)}</span>`;
+    const quality=r2<0?"Worse than baseline":r2>=0.7?"Good fit":r2>=0.4?"Moderate fit":r2>=0?"Weak fit":"No predictive power";
+    return`<div class="conf-meter-wrap" style="margin-bottom:12px">
+      <div class="conf-meter-label" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span style="font-family:var(--mono);font-size:10px;color:${isBest?'var(--green)':'var(--text)'}">${isBest?'★ ':''} ${m.name}</span>
+        <span style="font-family:var(--mono);font-size:10px">${r2Label}</span>
+      </div>
+      <div class="conf-meter-bar" style="height:8px;background:var(--border);border-radius:4px;overflow:hidden;position:relative">
+        <div class="conf-meter-fill" style="height:100%;width:${barWidth}%;background:${barColor};border-radius:4px;transition:width .8s cubic-bezier(.22,1,.36,1)"></div>
+      </div>
+      <div style="font-family:var(--mono);font-size:8px;color:var(--dim);margin-top:3px;display:flex;justify-content:space-between">
+        <span>${quality} · MAPE: ${m.MAPE}%</span>
+        <span>RMSE: ${m.RMSE}</span>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// ════════════════════════════════════════════════
+//  SCATTER PLOT (Predicted vs Actual)
+// ════════════════════════════════════════════════
+function renderScatterChart(){
+  const{best,ds}=state.results;
+  dc("scatterChart");
+  const pts=best.true.map((t,i)=>({x:t,y:best.pred[i]}));
+  // Perfect prediction line
+  const lo=Math.min(...best.true,...best.pred),hi=Math.max(...best.true,...best.pred);
+  state.charts["scatterChart"]=new Chart(document.getElementById("scatterChart").getContext("2d"),{
+    type:"scatter",
+    data:{datasets:[
+      {label:"Predicted vs Actual",data:pts,backgroundColor:"rgba(79,142,247,0.6)",borderColor:"rgba(79,142,247,0.9)",pointRadius:5,pointHoverRadius:7},
+      {label:"Perfect Prediction",data:[{x:lo,y:lo},{x:hi,y:hi}],type:"line",borderColor:"rgba(62,207,142,0.6)",borderDash:[5,3],borderWidth:1.5,pointRadius:0,fill:false},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{labels:lF},tooltip:{callbacks:{label:p=>`Actual: ${p.raw.x.toFixed(3)}, Predicted: ${p.raw.y.toFixed(3)}`},backgroundColor:"rgba(17,22,32,0.95)",titleFont:{family:"'Space Mono'",size:10},bodyFont:{family:"'Space Mono'",size:10},borderColor:"rgba(79,142,247,0.3)",borderWidth:1}},
+      scales:{
+        x:{title:{display:true,text:"Actual Values ("+ds.unit+")",font:{family:"'Space Mono'",size:9},color:"#5a6a82"},ticks:tF,grid:gridC},
+        y:{title:{display:true,text:"Predicted Values ("+ds.unit+")",font:{family:"'Space Mono'",size:9},color:"#5a6a82"},ticks:tF,grid:gridC}
+      }}
+  });
+}
+
+// ════════════════════════════════════════════════
+//  MAPE CHART
+// ════════════════════════════════════════════════
+function renderMapeChart(){
+  const{allResults,best}=state.results;
+  dc("mapeChart");
+  // Sort worst→best so best model is at top
+  const sorted=[...allResults].sort((a,b)=>b.MAPE-a.MAPE);
+  const mapeMax=Math.max(...sorted.map(m=>m.MAPE));
+  state.charts["mapeChart"]=new Chart(document.getElementById("mapeChart").getContext("2d"),{
+    type:"bar",
+    data:{
+      labels:sorted.map(m=>m.name),
+      datasets:[{
+        label:"MAPE %",
+        data:sorted.map(m=>m.MAPE),
+        backgroundColor:sorted.map(m=>
+          m.name===best.name?"rgba(62,207,142,0.85)":
+          m.MAPE<5?"rgba(79,142,247,0.75)":
+          m.MAPE<15?"rgba(245,166,35,0.75)":
+          "rgba(242,95,92,0.75)"
+        ),
+        borderColor:sorted.map(m=>
+          m.name===best.name?"rgba(62,207,142,1)":
+          m.MAPE<5?"rgba(79,142,247,1)":
+          m.MAPE<15?"rgba(245,166,35,1)":
+          "rgba(242,95,92,1)"
+        ),
+        borderWidth:1,
+        borderRadius:3
+      }]
+    },
+    options:{
+      ...baseOpts("MAPE %"),
+      indexAxis:"y",
+      plugins:{
+        legend:{display:false},
+        tooltip:{callbacks:{
+          label:ctx=>`MAPE = ${ctx.parsed.x.toFixed(2)}% · ${ctx.parsed.x<5?"Excellent":ctx.parsed.x<15?"Good":ctx.parsed.x<30?"Fair":"Poor"}`
+        }}
+      },
+      scales:{
+        x:{
+          min:0,
+          max: mapeMax * 1.3,
+          ticks:{...tF, callback:v=>`${v.toFixed(1)}%`},
+          grid:gridC
+        },
+        y:{
+          ticks:{...tF},
+          grid:gridC,
+          afterFit(scale){ scale.width=130; }
+        }
+      },
+      animation:{
+        onComplete(ctx){
+          const chart=ctx.chart;
+          const{ctx:c,data}=chart;
+          c.save();
+          c.font="bold 10px 'Space Mono'";
+          c.fillStyle="#e8edf5";
+          c.textAlign="left";
+          c.textBaseline="middle";
+          data.datasets[0].data.forEach((val,i)=>{
+            const meta=chart.getDatasetMeta(0);
+            const bar=meta.data[i];
+            if(!bar)return;
+            const label=`${val.toFixed(2)}%`;
+            c.fillText(label, bar.x+6, bar.y);
+          });
+          c.restore();
+        }
+      }
+    }
+  });
+}
+
+// ════════════════════════════════════════════════
+//  PNG EXPORT
+// ════════════════════════════════════════════════
+function exportChartPNG(){
+  const canvas=document.getElementById("forecastChart");
+  if(!canvas){alert("Forecast chart not found");return;}
+  const link=document.createElement("a");
+  link.download=`forecast_${state.ds}.png`;
+  link.href=canvas.toDataURL("image/png");
+  link.click();
+  closeExport();
+}
+
+// ════════════════════════════════════════════════
+//  PATCH renderCharts to also call new renders
+// ════════════════════════════════════════════════
+// Bug 2 Fixed: previously used fragile setTimeout monkey-patch causing 100ms flicker.
+// renderStats/renderConfMeters/renderScatterChart/renderMapeChart are now called directly
+// at the end of renderCharts() itself (see the final lines of renderCharts above).
+
+</script>
+</body>
+</html>
