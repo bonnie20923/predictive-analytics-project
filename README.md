@@ -1,6 +1,6 @@
 # predictive-analytics-project
 # Predictive Analytics Engine
-**Live demo:**https://bonnie20923.github.io/predictive-analytics-project/
+Live demo:https://bonnie20923.github.io/predictive-analytics-project/
 
 A complete, entirely client-side machine learning pipeline and interactive dashboard for time-series forecasting. Built without any external ML libraries (like TensorFlow or Scikit-Learn), this engine implements 6 predictive models from scratch in pure JavaScript and visualizes the results using Chart.js.
 
